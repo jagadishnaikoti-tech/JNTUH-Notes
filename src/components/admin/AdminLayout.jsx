@@ -14,7 +14,8 @@ import {
 import { useAdmin } from "./AdminAuthContext.jsx";
 import { signOutAdmin } from "../../lib/adminAuth.js";
 import SoundToggle from "../SoundToggle.jsx";
-import "../../styles/admin.css";
+import { useSidebar } from "../../components/SidebarContext.jsx";
+import "../../styles/global.css";
 
 const NAV = [
   { to: "/admin/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -39,6 +40,7 @@ const TITLES = {
 export default function AdminLayout() {
   const { user } = useAdmin();
   const { pathname } = useLocation();
+  const { mobileOpen, toggleMobile, closeMobile, isDesktop } = useSidebar();
   const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
@@ -58,11 +60,15 @@ export default function AdminLayout() {
 
   return (
     <div className="admin-shell">
-      <aside className="admin-sidebar">
+      <aside
+        className={`admin-sidebar ${mobileOpen ? "is-open" : ""}`}
+        onClick={function(e) {
+          if (e.target === this) closeMobile();
+        }}
+        aria-label="Admin navigation"
+      >
         <div className="admin-brand">
-          <span className="admin-brand-mark" aria-hidden="true">
-            JN
-          </span>
+          <span className="admin-brand-mark" aria-hidden="true">JN</span>
           <span className="admin-brand-text">
             <strong>JNTUH Notes</strong>
             <small>Administration</small>
@@ -76,8 +82,8 @@ export default function AdminLayout() {
               <NavLink
                 key={item.to}
                 to={item.to}
-                className={({ isActive }) =>
-                  `admin-nav-link${isActive ? " is-active" : ""}`
+                className={
+                  `admin-nav-link${isActive(item.to) ? " is-active" : ""}`
                 }
               >
                 <Icon size={17} aria-hidden="true" />
@@ -123,10 +129,21 @@ export default function AdminLayout() {
             </NavLink>
           </div>
         </header>
+
         <main className="admin-content">
           <Outlet />
         </main>
       </div>
+
+      {mobileOpen ? (
+        <div className="admin-overlay" onClick={closeMobile} />
+      ) : null}
     </div>
   );
+}
+
+function isActive(pathname) {
+  return (linkPathname) =>
+    linkPathname === pathname ||
+    (linkPathname !== "/" && pathname.startsWith(linkPathname + "/"));
 }

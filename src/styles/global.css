@@ -3661,44 +3661,594 @@ b {
   }
 }
 
-/* -------------------------------------------------------------------------
-   27. Animated slide-out sidebar
-   ------------------------------------------------------------------------- */
-.sidebar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 100vh;
-  width: var(--sidebar-width);
+/* =========================================================================
+   Admin Layout - Consistent with Eduleb-inspired public website design
+   ========================================================================= */
+
+/* Admin shell */
+.admin-shell {
+  display: flex;
+  min-height: 100vh;
   background: var(--ed-bg);
+  font-family: var(--font-body);
+  color: var-ed-ink;
+}
+
+/* Admin sidebar */
+.admin-sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--ed-surface);
   border-right: 1px solid var(--ed-line);
-  z-index: var(--z-drawer);
-  transition: transform var(--motion) var(--ease-out),
-    box-shadow var(--motion) var(--ease-out);
-  will-change: transform;
+  padding: var(--space-lg) var(--space-md);
 }
 
-.sidebar.is-open {
-  transform: translateX(0);
+.admin-sidebar.is-collapsed {
+  width: 64px;
 }
 
-.sidebar.is-collapsed {
-  transform: translateX(-100%);
+.admin-brand {
+  padding: var(--space-md) 0 var(--space-lg);
+  border-bottom: 1px solid var(--ed-line);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
 }
 
-.sidebar-overlay {
+.admin-brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius);
+  background: var(--ed-primary-soft);
+  color: var-ed-primary;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+}
+
+.admin-brand-text {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var-ed-ink;
+}
+
+.admin-nav {
+  padding: var(--space-md) 0;
+}
+
+.admin-nav-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  color: var-ed-ink;
+  text-decoration: none;
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background var(--motion-fast), color var(--motion-fast);
+}
+
+.admin-nav-link.is-active,
+.admin-nav-link:hover {
+  background: var-ed-primary-soft;
+  color: var-ed-primary;
+}
+
+.admin-nav-link svg {
+  flex: none;
+}
+
+.admin-nav-link span {
+  flex: 1;
+}
+
+.admin-nav-link:last-child {
+  margin-left: auto;
+}
+
+.admin-sidebar-foot {
+  padding: var(--space-md) 0 0;
+  border-top: 1px solid var(--ed-line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.admin-view-site {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--text-sm);
+  color: var-ed-muted;
+  text-decoration: none;
+}
+
+.admin-view-site svg {
+  color: var-ed-muted;
+}
+
+.admin-view-site:hover {
+  color: var-ed-primary;
+}
+
+/* Admin topbar */
+.admin-topbar {
+  padding: var(--space-md) var(--space-lg);
+  background: var(--ed-surface);
+  border-bottom: 1px solid var(--ed-line);
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.admin-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  font-size: var(--text-sm);
+  color: var-ed-muted;
+}
+
+.admin-user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius);
+  background: var-ed-soft;
+  color: var-ed-ink;
+  font-size: var(--text-sm);
+}
+
+.admin-user svg {
+  color: var-ed-muted;
+}
+
+.admin-title {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var-ed-ink;
+}
+
+/* Admin main content */
+.admin-main {
+  flex: 1;
+  padding: var(--space-lg) var(--space-md);
+}
+
+/* Admin content */
+.admin-content {
+}
+
+/* Admin panels */
+.admin-panel {
+  margin-bottom: var(--space-lg);
+}
+
+.admin-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-md);
+}
+
+.admin-panel-title {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var-ed-ink;
+}
+
+.admin-panel-sub {
+  font-size: var(--text-sm);
+  color: var-ed-muted;
+  margin: 0;
+}
+
+.admin-panel-body {
+  padding: var(--space-md) 0 0;
+}
+
+/* Admin stats cards */
+.admin-stat {
+  margin-bottom: var(--space-md);
+}
+
+.admin-stat-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+
+.admin-stat-label {
+  font-size: var(--text-sm);
+  color: var-ed-muted;
+}
+
+.admin-stat-value {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var-ed-ink;
+}
+
+/* Admin stats */
+.admin-stat {
+  flex: 1;
+  margin-right: var(--space-md);
+  margin-bottom: var(--space-md);
+  padding: var(--space-md);
+  background: var(--ed-surface);
+  border: 1px solid var(--ed-line);
+  border-radius: var(--radius);
+}
+
+.admin-stat:last-child {
+  margin-right: 0;
+}
+
+/* Admin grid */
+.admin-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-md);
+}
+
+@media (max-width: 768px) {
+  .admin-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Admin tables */
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: var(--space-md);
+}
+
+.admin-table th,
+.admin-table td {
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--ed-line);
+  text-align: left;
+}
+
+.admin-table th {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var-ed-muted;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.admin-table td {
+  font-size: var(--text-sm);
+  color: var-ed-ink;
+}
+
+.admin-table tr:hover td {
+  background: var-ed-soft;
+}
+
+.admin-table .admin-mono {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, sans-serif;
+  font-size: var(--text-sm);
+}
+
+/* Admin action links */
+.admin-link {
+  color: var-ed-primary;
+  text-decoration: none;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  transition: color var(--motion-fast);
+}
+
+.admin-link:hover {
+  color: var-ed-accent;
+}
+
+/* Admin buttons */
+.admin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--ed-line);
+  border-radius: var(--radius);
+  background: var-ed-surface;
+  color: var-ed-ink;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--motion-fast), color var(--motion-fast),
+    transform var(--motion-fast);
+}
+
+.admin-btn:hover {
+  background: var-ed-primary-soft;
+  color: var-ed-primary;
+  transform: translateY(-1px);
+}
+
+.admin-btn:focus-visible {
+  outline: 2px solid var-ed-primary;
+  outline-offset: 2px;
+}
+
+/* Admin secondary button */
+.admin-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--ed-line);
+  border-radius: var(--radius);
+  background: var-ed-soft;
+  color: var-ed-ink;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--motion-fast), color var(--motion-fast);
+}
+
+.admin-btn-secondary:hover {
+  background: var-ed-primary-soft;
+  color: var-ed-primary;
+}
+
+/* Admin secondary destructive button */
+.admin-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid #f2c2bf;
+  border-radius: var(--radius);
+  background: #fdeeed;
+  color: #b42318;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--motion-fast), color var(--motion-fast);
+}
+
+.admin-btn-danger:hover {
+  background: #fbc6bc;
+  color: #991a11;
+}
+
+/* Admin form inputs */
+.admin-input {
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--ed-line);
+  border-radius: var(--radius);
+  background: var-ed-surface;
+  color: var-ed-ink;
+  font-size: var(--text-sm);
+  font-family: var(--font-body);
+  transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
+}
+
+.admin-input:focus {
+  outline: none;
+  border-color: var-ed-primary;
+  box-shadow: 0 0 0 3px var-ed-primary-soft;
+}
+
+.admin-input::placeholder {
+  color: var-ed-muted;
+}
+
+/* Admin textarea */
+.admin-textarea {
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var-ed-line;
+  border-radius: var(--radius);
+  background: var-ed-surface;
+  color: var-ed-ink;
+  font-size: var(--text-sm);
+  font-family: var(--font-body);
+  min-height: 120px;
+  resize: vertical;
+  transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
+}
+
+.admin-textarea:focus {
+  outline: none;
+  border-color: var-ed-primary;
+  box-shadow: 0 0 0 3px var-ed-primary-soft;
+}
+
+/* Admin select */
+.admin-select {
+  width: 100%;
+  padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-md);
+  border: 1px solid var-ed-line;
+  border-radius: var(--radius);
+  background: var-ed-surface;
+  color: var-ed-ink;
+  font-size: var(--text-sm);
+  font-family: var(--font-body);
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23525fe1' stroke-width='2' d='M2 5l6 6 6-6'/%3E%3C/svg%3E");
+  appearance: none;
+  cursor: pointer;
+}
+
+.admin-select:focus {
+  outline: none;
+  border-color: var-ed-primary;
+  box-shadow: 0 0 0 3px var-ed-primary-soft;
+}
+
+/* Admin file upload */
+.admin-file-upload {
+  border: 2px dashed var-ed-line;
+  border-radius: var(--radius);
+  padding: var(--space-lg) var(--space-md);
+  text-align: center;
+  color: var-ed-muted;
+  cursor: pointer;
+  transition: border-color var(--motion-fast);
+}
+
+.admin-file-upload:hover {
+  border-color: var-ed-primary;
+}
+
+.admin-file-upload input {
+  display: none;
+}
+
+/* Admin empty state */
+.admin-empty {
+  text-align: center;
+  padding: var(--space-lg) var(--space-md);
+  color: var-ed-muted;
+}
+
+.admin-empty svg {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto var(--space-md);
+  color: var-ed-soft;
+}
+
+.admin-empty-title {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var-ed-ink;
+  margin-bottom: var(--space-sm);
+}
+
+.admin-empty-body {
+  font-size: var(--text-sm);
+  margin-top: var(--space-sm);
+}
+
+/* Admin loading */
+.admin-loading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
+  color: var-ed-muted;
+}
+
+.admin-spin {
+  animation: admin-spin 0.8s linear infinite;
+}
+
+@keyframes admin-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Admin range buttons */
+.admin-range-btn {
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var-ed-line;
+  border-radius: var(--radius);
+  background: var-ed-surface;
+  color: var-ed-ink;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  margin-right: var(--space-sm);
+  transition: background var(--motion-fast), color var(--motion-fast);
+}
+
+.admin-range-btn.is-active,
+.admin-range-btn:hover {
+  background: var-ed-primary-soft;
+  color: var-ed-primary;
+}
+
+/* Admin chart */
+.admin-chart {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.admin-chart-bar {
+  width: 20px;
+  background: var-ed-primary;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  height: 30px;
+  margin-right: 2px;
+}
+
+.admin-chart-label {
+  font-size: var(--text-xs);
+  color: var-ed-muted;
+}
+
+.admin-chart-legend {
+  display: flex;
+  gap: var(--space-lg);
+  font-size: var(--text-sm);
+  color: var-ed-muted;
+  margin-top: var(--space-sm);
+}
+
+/* Admin sr-only table */
+.admin-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Mobile sidebar toggle */
+@media (max-width: 1240px) {
+  .admin-sidebar {
+    position: fixed;
+    top: 0;
+    left: -260px;
+    z-index: 100;
+    transition: left var(--motion) var(--ease-out);
+  }
+
+  .admin-sidebar.is-open {
+    left: 0;
+  }
+
+  .admin-main {
+    position: relative;
+  }
+
+  .admin-main.is-open .admin-overlay {
+    opacity: 0.45;
+    visibility: visible;
+  }
+}
+
+.admin-overlay {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.45);
   opacity: 0;
   visibility: hidden;
-  z-index: var(--z-overlay);
+  z-index: 90;
   transition: opacity var(--motion) var(--ease-out),
     visibility var(--motion) var(--ease-out);
-  will-change: opacity, visibility;
 }
 
-.sidebar-overlay.is-open {
+.admin-overlay.is-open {
   opacity: 1;
   visibility: visible;
 }
