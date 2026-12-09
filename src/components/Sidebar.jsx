@@ -41,6 +41,8 @@ export default function Sidebar() {
   } = useSidebar();
   const sidebarRef = useRef(null);
   const closeRef = useRef(null);
+  const drawerRef = useRef(null);
+  const overlayRef = useRef(null);
   const mobileDialogOpen = !isDesktop && mobileOpen;
 
   useEffect(() => {
@@ -152,6 +154,7 @@ export default function Sidebar() {
     <>
       {mobileOpen ? (
         <div
+          ref={overlayRef}
           className="sidebar-overlay"
           role="presentation"
           onClick={closeMobile}
@@ -161,7 +164,7 @@ export default function Sidebar() {
       <aside
         ref={sidebarRef}
         id="primary-sidebar"
-        className={"sidebar" + (collapsed ? " is-collapsed" : "")}
+        className={`sidebar ${mobileOpen || collapsed ? "is-open" : ""} ${collapsed ? "is-collapsed" : ""}`}
         aria-label="Main navigation"
         aria-hidden={!isDesktop && !mobileOpen ? true : undefined}
         aria-modal={mobileDialogOpen ? true : undefined}
