@@ -894,3 +894,400 @@
     transform: none;
   }
 }
+
+/* =========================================================================
+   Public auth surfaces, aligned to the Eduleb-style design system.
+   Admin keeps its own clay styling; these rules only touch auth components.
+   ========================================================================= */
+.auth-layout {
+  padding: clamp(30px, 4vw, 56px) 0 clamp(48px, 6vw, 80px);
+}
+
+.auth-card {
+  padding: clamp(26px, 3.4vw, 44px);
+  border: 1px solid var(--ed-line);
+  border-radius: 18px;
+  background: var(--ed-surface);
+  box-shadow:
+    0 30px 70px -40px color-mix(in srgb, var(--ed-navy) 45%, transparent),
+    0 2px 8px color-mix(in srgb, var(--ed-navy) 6%, transparent);
+}
+
+.auth-brand {
+  margin-bottom: clamp(20px, 3vw, 30px);
+  color: var(--ed-ink);
+}
+
+.auth-brand-mark {
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--ed-primary);
+  border-radius: 12px;
+  background: var(--ed-primary);
+  color: #fff;
+  box-shadow: 0 10px 20px -12px color-mix(in srgb, var(--ed-primary) 70%, transparent);
+}
+
+.auth-brand-text strong {
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  font-weight: 600;
+  color: var(--ed-ink);
+}
+
+.auth-brand-text em {
+  color: var(--ed-muted);
+  font-size: 0.66rem;
+}
+
+.auth-title {
+  margin-bottom: 8px;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 2.4vw, 2rem);
+  font-weight: 600;
+  color: var(--ed-ink);
+}
+
+.auth-sub {
+  margin-bottom: clamp(20px, 3vw, 28px);
+  color: var(--ed-body);
+}
+
+.auth-section-title {
+  color: var(--ed-ink);
+}
+
+.auth-section-sub {
+  color: var(--ed-body);
+}
+
+.auth-label {
+  color: var(--ed-ink);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.auth-label svg {
+  flex: none;
+  color: var(--ed-muted);
+}
+
+.auth-input {
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid var(--ed-line);
+  border-radius: 10px;
+  background: var(--ed-surface);
+  color: var(--ed-ink);
+}
+
+.auth-input::placeholder {
+  color: var(--ed-muted);
+}
+
+.auth-input:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--ed-primary) 26%, transparent);
+  outline-offset: 1px;
+  border-color: var(--ed-primary);
+}
+
+.auth-input:disabled {
+  background: var(--ed-soft);
+  color: var(--ed-muted);
+}
+
+.auth-field.has-error .auth-input {
+  border-color: #d63c3c;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #d63c3c 14%, transparent);
+}
+
+.auth-reveal {
+  border-radius: 8px;
+  color: var(--ed-muted);
+}
+
+.auth-reveal:hover {
+  background: var(--ed-soft);
+  color: var(--ed-primary);
+}
+
+.auth-reveal:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--ed-primary) 26%, transparent);
+}
+
+.auth-hint,
+.auth-loading,
+.auth-loading-line {
+  color: var(--ed-muted);
+}
+
+.auth-error {
+  color: #b42318;
+}
+
+.auth-check {
+  color: var(--ed-body);
+}
+
+.auth-check input {
+  accent-color: var(--ed-primary);
+}
+
+.auth-inline-link,
+.auth-alt a,
+.auth-terms a {
+  color: var(--ed-primary);
+}
+
+.auth-inline-link:hover,
+.auth-alt a:hover,
+.auth-terms a:hover {
+  color: var(--ed-accent);
+}
+
+.auth-terms {
+  color: var(--ed-muted);
+}
+
+.auth-submit {
+  min-height: 50px;
+  border: 1px solid var(--ed-primary);
+  border-radius: 10px;
+  background: var(--ed-primary);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 14px 26px -16px color-mix(in srgb, var(--ed-primary) 70%, transparent);
+  transition: background-color var(--motion-fast), border-color var(--motion-fast),
+    transform var(--motion-fast), box-shadow var(--motion-fast);
+}
+
+.auth-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--ed-accent);
+  background: var(--ed-accent);
+  box-shadow: 0 18px 30px -16px color-mix(in srgb, var(--ed-accent) 65%, transparent);
+}
+
+.auth-submit:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--ed-primary) 30%, transparent);
+  outline-offset: 2px;
+}
+
+.auth-ghost,
+.auth-secondary {
+  min-height: 46px;
+  border: 1px solid var(--ed-line);
+  border-radius: 10px;
+  background: var(--ed-surface);
+  color: var(--ed-ink);
+  font-weight: 600;
+  box-shadow: none;
+  transition: background-color var(--motion-fast), border-color var(--motion-fast),
+    color var(--motion-fast), transform var(--motion-fast);
+}
+
+.auth-secondary {
+  border-color: transparent;
+  background: var(--ed-primary-soft);
+  color: var(--ed-primary);
+}
+
+.auth-ghost:hover:not(:disabled),
+.auth-secondary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--ed-primary);
+  background: var(--ed-primary-soft);
+  color: var(--ed-primary);
+  box-shadow: none;
+}
+
+.auth-ghost:focus-visible,
+.auth-secondary:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--ed-primary) 26%, transparent);
+  outline-offset: 2px;
+}
+
+.auth-message {
+  border: 1px solid var(--ed-line);
+  border-radius: 10px;
+  background: var(--ed-soft);
+  color: var(--ed-body);
+}
+
+.auth-message-error {
+  border-color: #f2c2bf;
+  background: #fdeeed;
+  color: #b42318;
+}
+
+.auth-message-success {
+  border-color: #b9e3c6;
+  background: #edf9f1;
+  color: #1b7a43;
+}
+
+.auth-message-info {
+  border-color: color-mix(in srgb, var(--ed-primary) 24%, transparent);
+  background: var(--ed-primary-soft);
+  color: var(--ed-primary);
+}
+
+.auth-alt {
+  border-top: 1px dashed var(--ed-line);
+  color: var(--ed-body);
+}
+
+.auth-strength-bar {
+  height: 6px;
+  border: 0;
+  background: var(--ed-soft-2);
+}
+
+.auth-strength-bar.is-on.level-1,
+.auth-strength-bar.is-on.level-2 {
+  background: #e0a800;
+}
+
+.auth-strength-bar.level-3 {
+  background: var(--ed-primary);
+}
+
+.auth-strength-bar.level-4 {
+  background: #1b7a43;
+}
+
+.auth-strength-label {
+  color: var(--ed-muted);
+}
+
+.auth-dropdown {
+  border: 1px solid var(--ed-line);
+  border-radius: 12px;
+  background: var(--ed-surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.auth-dropdown-head {
+  border-bottom: 1px solid var(--ed-line);
+  background: var(--ed-soft);
+}
+
+.auth-dropdown-id span {
+  color: var(--ed-muted);
+}
+
+.auth-dropdown-item {
+  color: var(--ed-ink);
+  font-weight: 600;
+}
+
+.auth-dropdown-item:hover {
+  background: var(--ed-primary-soft);
+  color: var(--ed-primary);
+}
+
+.auth-dropdown-item svg {
+  color: var(--ed-muted);
+}
+
+.auth-avatar {
+  border: 1px solid var(--ed-line);
+  border-radius: 10px;
+  background: var(--ed-primary-soft);
+  color: var(--ed-primary);
+}
+
+.auth-avatar-lg {
+  border-radius: 14px;
+}
+
+.auth-side-label {
+  color: var(--ed-muted);
+}
+
+.auth-side-link {
+  border: 1px solid var(--ed-line);
+  border-radius: 10px;
+  background: var(--ed-surface);
+  color: var(--ed-ink);
+  box-shadow: none;
+}
+
+.auth-side-link:hover {
+  border-color: var(--ed-primary);
+  background: var(--ed-primary-soft);
+  color: var(--ed-primary);
+  box-shadow: none;
+  transform: none;
+}
+
+.auth-side-link-cta {
+  border-color: var(--ed-primary);
+  background: var(--ed-primary);
+  color: #fff;
+}
+
+.auth-side-link-cta:hover {
+  border-color: var(--ed-accent);
+  background: var(--ed-accent);
+  color: #fff;
+}
+
+.auth-account-head,
+.auth-account-foot {
+  border-color: var(--ed-line);
+}
+
+.auth-account-id .auth-account-name {
+  color: var(--ed-ink);
+}
+
+.auth-account-email,
+.auth-side-id span {
+  color: var(--ed-muted);
+}
+
+.auth-pill {
+  border: 1px solid var(--ed-line);
+  background: var(--ed-soft);
+  color: var(--ed-body);
+}
+
+.auth-pill-ok {
+  border-color: #b9e3c6;
+  background: #edf9f1;
+  color: #1b7a43;
+}
+
+.auth-pill-warn {
+  border-color: #f0dcae;
+  background: #fdf6e7;
+  color: #8a6100;
+}
+
+.auth-subcard {
+  border: 1px solid var(--ed-line);
+  border-radius: 14px;
+  background: var(--ed-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-submit:hover:not(:disabled),
+  .auth-ghost:hover:not(:disabled),
+  .auth-secondary:hover:not(:disabled),
+  .auth-side-link:hover {
+    transform: none;
+  }
+}
+
+/* Drawer auth placeholder: mimic the two stacked actions while Firebase resolves. */
+.auth-nav-sidebar.auth-nav-loading {
+  display: block;
+  width: 100%;
+  height: 112px;
+  border-radius: 12px;
+  background: var(--ed-soft-2);
+  animation: authPulse 1.4s ease-in-out infinite;
+}

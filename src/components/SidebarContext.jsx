@@ -50,7 +50,7 @@ export function useMediaQuery(query) {
 export function SidebarProvider({ children }) {
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const isDesktop = useMediaQuery("(min-width: 1024px)");
+  const isDesktop = useMediaQuery("(min-width: 1240px)");
 
   useEffect(() => {
     try {

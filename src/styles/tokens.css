@@ -1,49 +1,136 @@
 /* =========================================================================
    JNTUH Notes - Design tokens
-   UI/UX Pro Max · "Claymorphism / Educational Platform" design language.
+   Design language: "Eduleb" education template (indigo #525fe1 + coral
+   #f26b65 on white, generous 80px section rhythm, DM Sans body + Jost
+   headings, soft 2px radii, floating cards).
 
-   Style ......... Claymorphism (soft 3D, chunky, playful, thick borders,
-                   24px radii, hard offset shadows, "block" press feedback)
-   Palette ....... Coral (#FDBCB4) + Sky (#ADD8E6) + Green CTA (#22C55E),
-                   ink #2D3748 on white / warm-cream surfaces.
-   Typography .... Fredoka (headings) + DM Sans (body & interface).
-
-   Values mirror the reference demo's own component CSS, with the project's
-   token table as the source of truth for the colour roles. Loaded from <link>
-   tags in index.html (preconnect + stylesheet) so the fonts start in parallel
-   with the app bundle instead of blocking on an @import chain.
+   The legacy --clay-* tokens are preserved verbatim for the private admin /
+   auth surfaces, which keep their own visual language. Every public page
+   reads the --ed-* tokens below.
    ========================================================================= */
 
 :root {
   color-scheme: light;
 
-  /* ---- Colour: claymorphism educational palette ----------------------- */
-  --clay-primary: #fdbcb4; /* coral-pink surfaces & accents */
+  /* ---- Eduleb brand palette ------------------------------------------- */
+  --ed-primary: #525fe1;
+  --ed-primary-dark: #3f4bc9;
+  --ed-primary-light: #7d87ea;
+  --ed-primary-soft: #ecedff;
+  --ed-primary-softer: #f5f5fd;
+  --ed-accent: #f26b65;
+  --ed-accent-dark: #dd554f;
+  --ed-accent-soft: #ffefee;
+  --ed-navy: #0b104a;
+  --ed-navy-2: #1a2d62;
+  --ed-ink: #0b104a;
+  --ed-ink-soft: #29305a;
+  --ed-body: #5a6274;
+  --ed-muted: #838aa0;
+  --ed-bg: #ffffff;
+  --ed-surface: #ffffff;
+  --ed-soft: #f5f5fd;
+  --ed-soft-2: #eef0ff;
+  --ed-line: #e7e8f2;
+  --ed-line-strong: #d7d9ea;
+  --ed-star: #f7b32b;
+
+  --ed-success: #22c55e;
+  --ed-success-ink: #15803d;
+  --ed-success-soft: #e8f9ee;
+  --ed-warning: #f59e0b;
+  --ed-warning-ink: #a16207;
+  --ed-warning-soft: #fff7e6;
+  --ed-error: #e5484d;
+  --ed-error-ink: #b42318;
+  --ed-error-soft: #fdecec;
+  --ed-ring: #525fe1;
+
+  /* ---- Type ------------------------------------------------------------ */
+  --font-display: "Jost", "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-brand: "Jost", "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-ui: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.5rem;
+  --text-4xl: 3rem;
+  --text-5xl: 4rem;
+
+  /* ---- Spacing / radius / depth ---------------------------------------- */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+  --space-4xl: 80px;
+
+  --radius-xs: 2px;
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  --shadow-xs: 0 2px 6px rgba(11, 16, 74, 0.05);
+  --shadow-sm: 0 6px 18px rgba(11, 16, 74, 0.06);
+  --shadow-md: 0 14px 34px rgba(11, 16, 74, 0.09);
+  --shadow-lg: 0 24px 60px rgba(11, 16, 74, 0.14);
+  --shadow-primary: 0 14px 30px rgba(82, 95, 225, 0.28);
+
+  /* ---- Motion ---------------------------------------------------------- */
+  --motion-fast: 150ms ease;
+  --motion: 220ms ease;
+  --motion-slow: 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* ---- Layout ---------------------------------------------------------- */
+  --content-max: 1240px;
+  --content-narrow: 860px;
+  --header-height: 82px;
+  --sidebar-width: 276px;
+  --sidebar-collapsed-width: 78px;
+
+  /* ---- Z-index --------------------------------------------------------- */
+  --z-header: 60;
+  --z-drawer: 80;
+  --z-overlay: 70;
+  --z-modal: 100;
+
+  /* ---------------------------------------------------------------------
+     Legacy clay tokens - used only by the private admin/auth surfaces.
+     Kept unchanged so those areas render exactly as before.
+     --------------------------------------------------------------------- */
+  --clay-primary: #fdbcb4;
   --clay-primary-dark: #f5a69d;
   --clay-primary-soft: #fff1ee;
-  --clay-secondary: #add8e6; /* sky-blue surfaces & highlights */
+  --clay-secondary: #add8e6;
   --clay-secondary-dark: #8bc4d6;
   --clay-secondary-soft: #ebf7fb;
-  --clay-cta: #22c55e; /* important actions / positive states */
+  --clay-cta: #22c55e;
   --clay-cta-dark: #16a34a;
   --clay-cta-soft: #dcfce7;
-  /* Ink on the bright green CTA keeps 5.2:1; white would only reach 2.3:1. */
   --clay-on-cta: #2d3748;
   --clay-mint: #98ff98;
   --clay-purple: #e6e6fa;
   --clay-amber: #fde68a;
 
-  --clay-ink: #2d3748; /* headings & primary text */
+  --clay-ink: #2d3748;
   --clay-ink-soft: #4a5568;
-  --clay-body: #64748b; /* descriptions & secondary text */
-  --clay-bg: #ffffff; /* main page canvas */
-  --clay-surface: #fff8f6; /* warm card / supporting backgrounds */
+  --clay-body: #64748b;
+  --clay-bg: #ffffff;
+  --clay-surface: #fff8f6;
   --clay-surface-2: #f8fafc;
-  --clay-border: #e8e8ed; /* dividers, card & input borders */
+  --clay-border: #e8e8ed;
   --clay-border-strong: #d6d9e0;
-
-  /* The line colour used for the chunky clay borders and hard offset
-     shadows. In the light theme this is the ink colour itself. */
   --clay-line: #2d3748;
 
   --clay-success: #22c55e;
@@ -57,14 +144,10 @@
   --clay-error-soft: #fee2e2;
   --clay-info: #64748b;
   --clay-info-soft: #eef2f7;
-
-  /* Focus ring: the ink colour keeps the chunky, on-brand look while
-     comfortably exceeding the 3:1 non-text contrast requirement. */
   --clay-ring: #2d3748;
 
-  /* ---- Clay depth ----------------------------------------------------- */
-  --clay-bw: 3px; /* card / button border weight */
-  --clay-bw-sm: 2px; /* inputs, chips, small controls */
+  --clay-bw: 3px;
+  --clay-bw-sm: 2px;
   --clay-shadow: 6px 6px 0 var(--clay-line), inset 0 -4px 0 rgba(0, 0, 0, 0.06);
   --clay-shadow-hover: 3px 3px 0 var(--clay-line), inset 0 -4px 0 rgba(0, 0, 0, 0.06);
   --clay-shadow-sm: 4px 4px 0 var(--clay-line);
@@ -73,69 +156,7 @@
   --clay-shadow-soft: 0 8px 30px rgba(45, 55, 72, 0.08), inset 0 -4px 0 rgba(0, 0, 0, 0.04);
   --clay-shadow-pop: 0 18px 40px rgba(45, 55, 72, 0.18);
 
-  /* ---- Typography ----------------------------------------------------- */
-  --font-display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
-  --font-brand: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
-  --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-ui: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-
-  /* Type scale (px targets in comments) */
-  --text-xs: 0.75rem; /* 12 - labels */
-  --text-sm: 0.8125rem; /* 13 - supporting labels */
-  --text-base: 0.9375rem; /* 15 - body small */
-  --text-md: 1rem; /* 16 - body */
-  --text-lg: 1.125rem; /* 18 - body large */
-  --text-xl: 1.375rem; /* 22 - card headings */
-  --text-2xl: 1.75rem; /* 28 - section headings */
-  --text-3xl: 2.25rem; /* 36 - section headings / page titles */
-  --text-4xl: 2.75rem; /* 44 - hero heading */
-  --text-5xl: 3.5rem; /* 56 - hero heading (large desktop) */
-
-  /* ---- Spacing -------------------------------------------------------- */
-  --space-xs: 4px;
-  --space-sm: 8px;
-  --space-md: 16px;
-  --space-lg: 24px;
-  --space-xl: 32px;
-  --space-2xl: 48px;
-  --space-3xl: 64px;
-
-  /* ---- Radii ---------------------------------------------------------- */
-  --radius-sm: 10px;
-  --radius: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
-  --radius-clay: 24px;
-  --radius-pill: 999px;
-
-  /* ---- Shadow depths (soft, non-clay contexts) ------------------------ */
-  --shadow-sm: 0 1px 2px rgba(45, 55, 72, 0.06);
-  --shadow-md: 0 4px 10px rgba(45, 55, 72, 0.08);
-  --shadow-lg: 0 10px 20px rgba(45, 55, 72, 0.12);
-  --shadow-xl: 0 24px 48px rgba(45, 55, 72, 0.22);
-
-  /* ---- Motion (150-300ms) --------------------------------------------- */
-  --motion-fast: 150ms ease;
-  --motion: 200ms ease;
-  --motion-slow: 300ms ease;
-  --ease-clay: cubic-bezier(0.34, 1.56, 0.64, 1);
-
-  /* ---- Layout --------------------------------------------------------- */
-  --sidebar-width: 276px;
-  --sidebar-collapsed-width: 78px;
-  --header-height: 72px;
-  --content-max: 1200px;
-
-  /* ---- Z-index scale -------------------------------------------------- */
-  --z-header: 30;
-  --z-drawer: 60;
-  --z-overlay: 55;
-  --z-modal: 100;
-
-  /* ---------------------------------------------------------------------
-     Legacy semantic aliases. These keep every historical variable name
-     resolving to the new clay tokens so no stray reference can break.
-     --------------------------------------------------------------------- */
+  /* Legacy semantic aliases kept for the admin/auth CSS. */
   --color-primary: var(--clay-primary);
   --color-on-primary: var(--clay-ink);
   --color-secondary: var(--clay-secondary);
@@ -166,30 +187,53 @@
 }
 
 /* -------------------------------------------------------------------------
-   Dark theme ("study at night").
-   The same claymorphism language: cards sit slightly above a deep ink canvas
-   with near-black chunky borders and hard offset shadows, while coral, sky and
-   the green CTA are preserved as the brand accents. Every text/surface pair
-   still meets WCAG AA (verified). Applied via <html data-theme="dark">.
+   Dark theme. The Eduleb language translated to a deep indigo night canvas:
+   the same indigo/coral accents, softly elevated cards and light text.
+   Applied via <html data-theme="dark">.
    ------------------------------------------------------------------------- */
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --clay-primary: #f6a79c;
-  --clay-primary-dark: #ee8d80;
-  --clay-primary-soft: #3a2622;
-  --clay-secondary: #9ccfe0;
-  --clay-secondary-dark: #7dbccf;
-  --clay-secondary-soft: #1c2f37;
-  --clay-cta: #34d06a;
-  --clay-cta-dark: #22c55e;
-  --clay-cta-soft: #12301e;
-  --clay-mint: #6fd6a0;
-  /* Accent "chip" tints stay light in both themes: their glyphs are drawn in
-     the fixed dark ink (#2d3748), so a dark chip would hide the icon. */
-  --clay-purple: #c9c7ea;
-  --clay-amber: #5a4a1c;
+  --ed-primary: #7d87f5;
+  --ed-primary-dark: #5f6ae0;
+  --ed-primary-light: #a4abff;
+  --ed-primary-soft: #232a55;
+  --ed-primary-softer: #171b34;
+  --ed-accent: #ff8b85;
+  --ed-accent-dark: #f26b65;
+  --ed-accent-soft: #3a2224;
+  --ed-navy: #f2f4ff;
+  --ed-navy-2: #dfe3ff;
+  --ed-ink: #f2f4ff;
+  --ed-ink-soft: #d8dcf3;
+  --ed-body: #b7bdd6;
+  --ed-muted: #969db8;
+  --ed-bg: #0e1124;
+  --ed-surface: #161a33;
+  --ed-soft: #12162b;
+  --ed-soft-2: #1b2040;
+  --ed-line: #272d4d;
+  --ed-line-strong: #343c63;
+  --ed-star: #ffc65c;
 
+  --ed-success: #34d06a;
+  --ed-success-ink: #6ee7a0;
+  --ed-success-soft: #12301e;
+  --ed-warning: #f6b73c;
+  --ed-warning-ink: #fcd68a;
+  --ed-warning-soft: #382a10;
+  --ed-error: #f87171;
+  --ed-error-ink: #fca5a5;
+  --ed-error-soft: #3a1d1d;
+  --ed-ring: #a4abff;
+
+  --shadow-xs: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 14px 34px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --shadow-primary: 0 14px 30px rgba(0, 0, 0, 0.45);
+
+  /* Keep the private clay surfaces coherent at night too. */
   --clay-ink: #f2f5fa;
   --clay-ink-soft: #cdd5e1;
   --clay-body: #a7b2c2;
@@ -199,21 +243,7 @@
   --clay-border: #2c3441;
   --clay-border-strong: #3a4453;
   --clay-line: #05070a;
-
-  --clay-success: #34d06a;
-  --clay-success-ink: #6ee7a0;
-  --clay-success-soft: #12301e;
-  --clay-warning: #f6b73c;
-  --clay-warning-ink: #fcd68a;
-  --clay-warning-soft: #382a10;
-  --clay-error: #f87171;
-  --clay-error-ink: #fca5a5;
-  --clay-error-soft: #3a1d1d;
-  --clay-info: #a7b2c2;
-  --clay-info-soft: #202632;
-
   --clay-ring: #f2f5fa;
-
   --clay-shadow: 6px 6px 0 var(--clay-line), inset 0 -4px 0 rgba(255, 255, 255, 0.04);
   --clay-shadow-hover: 3px 3px 0 var(--clay-line), inset 0 -4px 0 rgba(255, 255, 255, 0.04);
   --clay-shadow-sm: 4px 4px 0 var(--clay-line);
@@ -221,11 +251,9 @@
   --clay-shadow-xs: 3px 3px 0 var(--clay-line);
   --clay-shadow-soft: 0 8px 30px rgba(0, 0, 0, 0.4), inset 0 -4px 0 rgba(255, 255, 255, 0.03);
   --clay-shadow-pop: 0 18px 40px rgba(0, 0, 0, 0.55);
-
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 4px 10px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.5);
-  --shadow-xl: 0 24px 48px rgba(0, 0, 0, 0.6);
+  --sidebar-bg: var(--clay-bg);
+  --sidebar-fg: var(--clay-ink);
+  --sidebar-fg-muted: var(--clay-body);
 }
 
 @media (prefers-reduced-motion: reduce) {

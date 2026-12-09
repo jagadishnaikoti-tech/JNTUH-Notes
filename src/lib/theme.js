@@ -7,17 +7,17 @@
 //
 // Preference resolution order:
 //   1. the value the user explicitly chose (localStorage)
-//   2. otherwise the site default, which is DARK
+//   2. otherwise the site default, which is LIGHT (Eduleb-style canvas)
 // ---------------------------------------------------------------------------
 
 export const THEME_KEY = "ln:theme";
 
 /** Applied when the visitor has not made an explicit choice yet. */
-export const DEFAULT_THEME = "dark";
+export const DEFAULT_THEME = "light";
 
 export const THEME_COLORS = {
   light: "#ffffff",
-  dark: "#14181f",
+  dark: "#0e1124",
 };
 
 /** The saved choice, or null when the user has never chosen. */

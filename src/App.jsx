@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route, Outlet, useLocation } from "react-router-dom";
 import { Loader2 } from "lucide-react";
-import Sidebar from "./components/Sidebar.jsx";
 import Header from "./components/Header.jsx";
 import SearchShortcut from "./components/SearchShortcut.jsx";
-import { SidebarProvider, useSidebar } from "./components/SidebarContext.jsx";
+import ScrollEffects from "./components/ScrollEffects.jsx";
+import BackToTop from "./components/BackToTop.jsx";
+import { SidebarProvider } from "./components/SidebarContext.jsx";
 import { ModalProvider } from "./components/ModalContext.jsx";
 import { ToastProvider } from "./components/ToastContext.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
@@ -39,7 +40,6 @@ const AdminApp = lazy(() => import("./pages/admin/AdminApp.jsx"));
 
 function Layout() {
   const { pathname } = useLocation();
-  const { collapsed, mobileOpen } = useSidebar();
 
   // Keep every SEO-relevant <head> tag accurate per route (title, description,
   // robots, canonical, Open Graph, Twitter and JSON-LD).
@@ -47,25 +47,21 @@ function Layout() {
     applyRouteHead(pathname);
   }, [pathname]);
 
-  const shellClass =
-    "app-shell" +
-    (collapsed ? " is-collapsed" : "") +
-    (mobileOpen ? " is-mobile-open" : "");
-
   return (
-    <div className={shellClass}>
+    <div className="app-shell">
       <ScrollToTop />
       <SearchShortcut />
+      <ScrollEffects />
       {/* First-party analytics: page views + PDF click tracking (public only). */}
       <PageViewTracker />
       <PdfClickTracker />
-      <Sidebar />
+      <Header />
       <div className="app-main">
-        <Header />
         <div className="app-content">
           <Outlet />
         </div>
       </div>
+      <BackToTop />
       <ConsentBanner />
     </div>
   );
