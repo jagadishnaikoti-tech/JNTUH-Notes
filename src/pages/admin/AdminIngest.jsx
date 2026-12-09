@@ -153,6 +153,9 @@ export default function AdminIngest() {
   const [query, setQuery] = useState("");
   const [stateFilter, setStateFilter] = useState(REVIEW_FILTER_ALL);
   const [sourceFilter, setSourceFilter] = useState(REVIEW_FILTER_ALL);
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+  const [previewItem, setPreviewItem] = useState(null);
 
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -276,9 +279,19 @@ export default function AdminIngest() {
         query,
         reviewState: stateFilter,
         sourceId: sourceFilter,
+        fromDate,
+        toDate,
       }),
-    [items, query, stateFilter, sourceFilter]
+    [items, query, stateFilter, sourceFilter, fromDate, toDate]
   );
+
+  function clearFilters() {
+    setQuery("");
+    setStateFilter(REVIEW_FILTER_ALL);
+    setSourceFilter(REVIEW_FILTER_ALL);
+    setFromDate("");
+    setToDate("");
+  }
 
   const counts = useMemo(() => countIngestStates(items), [items]);
   const metaIcon = metaLoading ? RefreshCw : Inbox;
@@ -399,7 +412,7 @@ export default function AdminIngest() {
     ) {
       return;
     }
-    runAction(item.id, () => ignoreIngestItem({ itemId: item.id }), "Staged notice ignored.");
+    runAction(item.id, () => ignoreIngestItem({ itemId: item.id }), "Notice marked as ignored.");
   }
 
   function returnToReview(item) {
@@ -440,6 +453,42 @@ export default function AdminIngest() {
 
   return (
     <div className="admin-stack">
+      {previewItem ? (
+        <div className="admin-modal-backdrop" role="dialog" aria-modal="true" aria-label="Notice preview" style={{position:'fixed',inset:0,background:'rgba(0,0,0,.45)',display:'flex',alignItems:'center',justifyContent:'center',padding:'16px',zIndex:1000}} onClick={(e)=>{ if(e.target===e.currentTarget) setPreviewItem(null); }}>
+          <div className="admin-panel" style={{maxWidth:'760px',width:'100%',maxHeight:'90vh',overflow:'auto'}}>
+            <div className="admin-panel-head">
+              <div>
+                <h2 className="admin-panel-title">Notice preview</h2>
+                <p className="admin-panel-sub">{previewItem.title || 'Untitled notice'}</p>
+              </div>
+              <button type="button" className="admin-btn ghost" onClick={()=>setPreviewItem(null)} aria-label="Close preview">Close</button>
+            </div>
+            <div className="admin-panel-body">
+              <div style={{display:'grid',gap:'10px'}}>
+                <div><strong>Title:</strong> {previewItem.title || '-'}</div>
+                <div><strong>Summary/description:</strong> {previewItem.summary || previewItem.description || <span className="admin-subtext">No summary stored (summary is written during promotion).</span>}</div>
+                <div><strong>Category:</strong> {getAlertCategory(previewItem.category)?.label || previewItem.category || 'General'}</div>
+                <div><strong>Source name:</strong> {sourceLabelFor(previewItem, null)}</div>
+                <div><strong>Publication date:</strong> {formatNoticeDate(previewItem.noticeDate)}</div>
+                <div><strong>Source URL:</strong> {(previewItem.sourceUrl || previewItem.canonicalUrl) ? <a href={previewItem.sourceUrl || previewItem.canonicalUrl} target="_blank" rel="noopener noreferrer">{previewItem.sourceUrl || previewItem.canonicalUrl}</a> : '-'}</div>
+                <div><strong>Original document/PDF URL:</strong> {previewItem.documentUrl ? <a href={previewItem.documentUrl} target="_blank" rel="noopener noreferrer">{previewItem.documentUrl}</a> : (previewItem.canonicalUrl && previewItem.canonicalUrl !== previewItem.sourceUrl ? <a href={previewItem.canonicalUrl} target="_blank" rel="noopener noreferrer">{previewItem.canonicalUrl}</a> : '-')}</div>
+                <div><strong>Review status:</strong> {STATE_LABELS[previewItem.reviewState] || previewItem.reviewState || '-'}</div>
+                <div><strong>Promoted alert ID:</strong> {previewItem.promotedAlertId || '-'}</div>
+                <div><strong>Promoted at:</strong> {previewItem.promotedAt ? formatInstant(previewItem.promotedAt) : '-'}</div>
+                <div><strong>Promoted by:</strong> {previewItem.promotedBy || '-'}</div>
+              </div>
+              <div className="admin-form-actions" style={{marginTop:'16px',flexWrap:'wrap'}}>
+                {(previewItem.sourceUrl || previewItem.canonicalUrl) ? <a className="admin-ghost" href={previewItem.sourceUrl || previewItem.canonicalUrl} target="_blank" rel="noopener noreferrer"><ExternalLink size={15} aria-hidden="true" /> Open source</a> : null}
+                {previewItem.documentUrl ? <a className="admin-ghost" href={previewItem.documentUrl} target="_blank" rel="noopener noreferrer"><FileText size={15} aria-hidden="true" /> Open document</a> : null}
+                {previewItem.reviewState !== REVIEW_STATE.PROMOTED ? <button type="button" className="admin-primary" onClick={()=>{ const item = previewItem; setPreviewItem(null); if (!window.confirm(`Promote "${item.title}" to a draft in production? You can edit it after promotion in Alert Radar.`)) return; startReview(item); }}><Sparkles size={15} aria-hidden="true" /> Promote</button> : null}
+                {previewItem.reviewState === REVIEW_STATE.NEW ? <button type="button" className="admin-ghost admin-danger" onClick={()=>{ const item = previewItem; setPreviewItem(null); ignore(item); }}><Trash2 size={15} aria-hidden="true" /> Reject / Ignore</button> : null}
+                {previewItem.reviewState === REVIEW_STATE.IGNORED ? <button type="button" className="admin-ghost" onClick={()=>{ const item = previewItem; setPreviewItem(null); returnToReview(item); }}><Undo2 size={15} aria-hidden="true" /> Return to review</button> : null}
+                <button type="button" className="admin-btn" onClick={()=>setPreviewItem(null)}>Close</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
       <div className="admin-toolbar">
         <p className="admin-toolbar-note">
           Staged notices are collected automatically but are never public. Review
@@ -732,7 +781,7 @@ export default function AdminIngest() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search staged notices…"
-            aria-label="Search staged notices by title or source"
+            aria-label="Search staged notices by title, summary, or source"
           />
         </div>
       </div>
@@ -755,7 +804,7 @@ export default function AdminIngest() {
         </EmptyState>
       ) : !filtered.length ? (
         <EmptyState title="No notices match your filters" icon={Search}>
-          <p>Try a different search term, review state or source.</p>
+          <p>Try a different search term, review state, source, or date range.</p>
         </EmptyState>
       ) : (
         <Panel
@@ -848,6 +897,14 @@ export default function AdminIngest() {
                   </span>
 
                   <span className="admin-alert-actions">
+                    <button
+                      type="button"
+                      className="admin-ghost"
+                      onClick={() => setPreviewItem(item)}
+                      aria-label={`Preview ${item.title}`}
+                    >
+                      <Search size={15} aria-hidden="true" /> Preview
+                    </button>
                     {primaryUrl ? (
                       <a
                         className="admin-ghost"
@@ -863,7 +920,10 @@ export default function AdminIngest() {
                       <button
                         type="button"
                         className="admin-primary"
-                        onClick={() => startReview(item)}
+                        onClick={() => {
+                          if (!window.confirm(`Promote "${item.title}" to a draft in production? You can edit it after promotion in Alert Radar.`)) return;
+                          startReview(item);
+                        }}
                         disabled={busy}
                       >
                         <Sparkles size={15} aria-hidden="true" />
@@ -876,9 +936,9 @@ export default function AdminIngest() {
                         className="admin-ghost admin-danger"
                         onClick={() => ignore(item)}
                         disabled={busy}
-                        aria-label={`Ignore ${item.title}`}
+                        aria-label={`Reject or ignore ${item.title}`}
                       >
-                        <Trash2 size={15} aria-hidden="true" /> Ignore
+                        <Trash2 size={15} aria-hidden="true" /> Reject / Ignore
                       </button>
                     ) : null}
                     {item.reviewState === REVIEW_STATE.IGNORED ? (

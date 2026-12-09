@@ -243,6 +243,19 @@ describe("staged-notice listing and filtering", () => {
     assert.equal(filterIngestItems(list, { reviewState: REVIEW_FILTER_ALL }).length, 2);
   });
 
+  it("filters by date range and handles missing dates safely", () => {
+    const list = [
+      { id: "1", title: "Old", reviewState: "new", noticeDate: "2026-01-01T00:00:00.000Z" },
+      { id: "2", title: "Mid", reviewState: "new", noticeDate: "2026-02-15T00:00:00.000Z" },
+      { id: "3", title: "No date", reviewState: "new", noticeDate: null },
+    ];
+
+    assert.deepEqual(filterIngestItems(list, { fromDate: "2026-02-01" }).map((i) => i.id), ["2"]);
+    assert.deepEqual(filterIngestItems(list, { toDate: "2026-01-31" }).map((i) => i.id), ["1"]);
+    assert.deepEqual(filterIngestItems(list, { fromDate: "2026-01-01", toDate: "2026-02-28" }).map((i) => i.id), ["1", "2"]);
+    assert.deepEqual(filterIngestItems(list, { fromDate: "2026-03-01" }).map((i) => i.id), []);
+  });
+
   it("builds source options and review-state counts", () => {
     const list = [
       { sourceId: "notifications", sourceName: "JNTUH Notifications", reviewState: "new" },

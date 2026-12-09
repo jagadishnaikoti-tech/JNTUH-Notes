@@ -739,16 +739,37 @@ const dateMs = (value) => {
   return Number.isFinite(t) ? t : 0;
 };
 
+const toDayMs = (value) => {
+  const ms = dateMs(value);
+  if (!ms) return 0;
+  const d = new Date(ms);
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+};
+
+const parseDateInput = (value) => {
+  if (!value) return 0;
+  const ms = Date.parse(`${value}T00:00:00Z`);
+  return Number.isFinite(ms) ? ms : 0;
+};
+
 /**
  * Filter staged items in memory (no composite index required). Filters apply to
  * the items currently loaded; the page offers "load more" to reach older ones.
  */
 export function filterIngestItems(
   items,
-  { query = "", reviewState = REVIEW_FILTER_ALL, sourceId = REVIEW_FILTER_ALL } = {}
+  {
+    query = "",
+    reviewState = REVIEW_FILTER_ALL,
+    sourceId = REVIEW_FILTER_ALL,
+    fromDate = "",
+    toDate = "",
+  } = {}
 ) {
   const list = Array.isArray(items) ? items : [];
   const needle = cleanText(query, 200).toLowerCase();
+  const fromMs = parseDateInput(fromDate);
+  const toMs = parseDateInput(toDate);
   return list.filter((item) => {
     if (reviewState !== REVIEW_FILTER_ALL && item.reviewState !== reviewState) {
       return false;
@@ -756,8 +777,14 @@ export function filterIngestItems(
     if (sourceId !== REVIEW_FILTER_ALL && item.sourceId !== sourceId) {
       return false;
     }
+    if (fromMs || toMs) {
+      const dayMs = toDayMs(item.noticeDate || item.firstSeenAt);
+      if (!dayMs) return false;
+      if (fromMs && dayMs < fromMs) return false;
+      if (toMs && dayMs > toMs) return false;
+    }
     if (needle) {
-      const haystack = `${item.title} ${item.sourceName} ${item.sourceId}`.toLowerCase();
+      const haystack = `${item.title} ${item.summary || ""} ${item.sourceName} ${item.sourceId}`.toLowerCase();
       if (!haystack.includes(needle)) return false;
     }
     return true;

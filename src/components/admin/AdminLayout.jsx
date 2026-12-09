@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   BarChart3,
   BellRing,
+  DownloadCloud,
   ExternalLink,
   Inbox,
   LayoutDashboard,
@@ -22,6 +23,7 @@ const NAV = [
   { to: "/admin/channels", label: "Channels", icon: Share2 },
   { to: "/admin/alerts", label: "Alerts", icon: BellRing },
   { to: "/admin/ingest", label: "Ingestion", icon: Inbox },
+  { to: "/admin/scrape", label: "Scrape", icon: DownloadCloud },
 ];
 
 const TITLES = {
@@ -31,6 +33,7 @@ const TITLES = {
   "/admin/channels": "Social Channels",
   "/admin/alerts": "Alert Radar",
   "/admin/ingest": "Alert Ingestion",
+  "/admin/scrape": "Scrape Notices",
 };
 
 export default function AdminLayout() {
