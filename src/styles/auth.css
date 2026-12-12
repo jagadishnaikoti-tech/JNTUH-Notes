@@ -1,4 +1,4 @@
-/* =========================================================================
+﻿/* =========================================================================
    JNTUH Notes - authentication & account styles
    Claymorphism "Educational Platform" design system (see tokens.css).
    Covers the public sign-in / create-account / forgot-password / account
@@ -1291,3 +1291,4 @@
   background: var(--ed-soft-2);
   animation: authPulse 1.4s ease-in-out infinite;
 }
+

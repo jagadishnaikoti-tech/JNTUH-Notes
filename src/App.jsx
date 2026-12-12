@@ -10,6 +10,7 @@ import ScrollToTop from "./components/ScrollToTop.jsx";
 import PageViewTracker from "./components/analytics/PageViewTracker.jsx";
 import PdfClickTracker from "./components/analytics/PdfClickTracker.jsx";
 import ConsentBanner from "./components/analytics/ConsentBanner.jsx";
+import ScrollEffects from "./components/ScrollEffects.jsx";
 import Home from "./pages/Home.jsx";
 import YearSelect from "./pages/YearSelect.jsx";
 import YearSubjects from "./pages/YearSubjects.jsx";
@@ -21,6 +22,12 @@ import PrivacyPolicy from "./pages/PrivacyPolicy.jsx";
 import TermsConditions from "./pages/TermsConditions.jsx";
 import SiteMap from "./pages/SiteMap.jsx";
 import NotFound from "./pages/NotFound.jsx";
+import SignIn from "./pages/SignIn.jsx";
+import SignUp from "./pages/SignUp.jsx";
+import ForgotPassword from "./pages/ForgotPassword.jsx";
+import Account from "./pages/Account.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import { AuthProvider } from "./context/AuthContext.jsx";
 import { applyRouteHead } from "./lib/head.js";
 
 // The whole admin area (and the Firebase Auth/Firestore SDKs it needs) is code
@@ -45,6 +52,7 @@ function Layout() {
   return (
     <div className={shellClass}>
       <ScrollToTop />
+      <ScrollEffects />
       <SearchShortcut />
       {/* First-party analytics: page views + PDF click tracking (public only). */}
       <PageViewTracker />
@@ -83,31 +91,44 @@ export default function App() {
     <ModalProvider>
       <ToastProvider>
         <SidebarProvider>
-          <Routes>
-            <Route element={<Layout />}>
-              <Route path="/" element={<Home />} />
-              <Route path="/years" element={<YearSelect />} />
-              <Route path="/year/:yearId" element={<YearSubjects />} />
-              <Route path="/code" element={<LearnCode />} />
-              <Route path="/subject/:groupId/:folderId" element={<SubjectPage />} />
-              <Route path="/search" element={<SearchPage />} />
-              <Route path="/questions/:category" element={<QuestionsPage />} />
-              <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-              <Route path="/terms-and-conditions" element={<TermsConditions />} />
-              <Route path="/sitemaps" element={<SiteMap />} />
-              <Route path="*" element={<NotFound />} />
-            </Route>
+          <AuthProvider>
+            <Routes>
+              <Route element={<Layout />}>
+                <Route path="/" element={<Home />} />
+                <Route path="/years" element={<YearSelect />} />
+                <Route path="/year/:yearId" element={<YearSubjects />} />
+                <Route path="/code" element={<LearnCode />} />
+                <Route path="/subject/:groupId/:folderId" element={<SubjectPage />} />
+                <Route path="/search" element={<SearchPage />} />
+                <Route path="/questions/:category" element={<QuestionsPage />} />
+                <Route path="/signin" element={<SignIn />} />
+                <Route path="/signup" element={<SignUp />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route
+                  path="/account"
+                  element={
+                    <ProtectedRoute>
+                      <Account />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                <Route path="/terms-and-conditions" element={<TermsConditions />} />
+                <Route path="/sitemaps" element={<SiteMap />} />
+                <Route path="*" element={<NotFound />} />
+              </Route>
 
-            {/* Admin area - fully separate from the public layout and chrome. */}
-            <Route
-              path="/admin/*"
-              element={
-                <Suspense fallback={<AdminFallback />}>
-                  <AdminApp />
-                </Suspense>
-              }
-            />
-          </Routes>
+              {/* Admin area - fully separate from the public layout and chrome. */}
+              <Route
+                path="/admin/*"
+                element={
+                  <Suspense fallback={<AdminFallback />}>
+                    <AdminApp />
+                  </Suspense>
+                }
+              />
+            </Routes>
+          </AuthProvider>
         </SidebarProvider>
       </ToastProvider>
     </ModalProvider>

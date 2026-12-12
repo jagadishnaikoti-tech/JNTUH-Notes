@@ -7,17 +7,17 @@
 //
 // Preference resolution order:
 //   1. the value the user explicitly chose (localStorage)
-//   2. otherwise the site default, which is DARK
+//   2. otherwise the site default, which is LIGHT
 // ---------------------------------------------------------------------------
 
 export const THEME_KEY = "ln:theme";
 
 /** Applied when the visitor has not made an explicit choice yet. */
-export const DEFAULT_THEME = "dark";
+export const DEFAULT_THEME = "light";
 
 export const THEME_COLORS = {
-  light: "#fffbeb",
-  dark: "#16120f",
+  light: "#525FE1",
+  dark: "#1a1830",
 };
 
 /** The saved choice, or null when the user has never chosen. */

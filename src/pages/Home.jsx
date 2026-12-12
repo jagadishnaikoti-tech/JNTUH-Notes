@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Award,
   Bot,
@@ -18,7 +19,6 @@ import {
   getYearStats,
   resources,
 } from "../data/site.js";
-import SearchBar from "../components/SearchBar.jsx";
 import Footer from "../components/Footer.jsx";
 import QuestionSetsSection from "../components/QuestionSetsSection.jsx";
 
@@ -56,65 +56,162 @@ const QUICK_LINKS = [
   {
     label: "Learn Code",
     desc: "Coding notes, roadmaps & placement prep.",
-    to: "/code",
+    href: LINKS.learnCode,
     icon: Code2,
+    internal: true,
   },
 ];
 
+function scrollToMaterials() {
+  document.getElementById("materials")?.scrollIntoView({
+    behavior: "smooth",
+    block: "start",
+  });
+}
+
 export default function Home() {
+  const [query, setQuery] = useState("");
+  const navigate = useNavigate();
+  const totalSubjects = YEARS.reduce((sum, y) => sum + getYearStats(y).subjects, 0);
+
+  function onSearchSubmit(e) {
+    e.preventDefault();
+    const q = query.trim();
+    navigate(q ? `/search?q=${encodeURIComponent(q)}` : "/search");
+  }
+
   return (
     <main className="page-main">
-      <section className="hero">
-        <p className="hero-eyebrow">{SITE.brand}</p>
-        <h1 className="hero-title">
-          JNTUH Notes and Exam Preparation Resources
-        </h1>
-        <p className="hero-tagline">
-          {SITE.tagline} Browse subject notes, important and guaranteed
-          questions, short questions and previous question papers, each linked
-          to its original document.
-        </p>
+      <section className="hero hero-eduleb">
+        <div className="hero-bg-shape" aria-hidden="true" />
+        <div className="hero-row">
+          <div className="hero-copy">
+            <p className="hero-eyebrow">{SITE.brand}</p>
+            <h1 className="hero-title">
+              Smart Study for
+              <span className="hero-title-line">JNTUH Notes &amp; Success</span>
+            </h1>
+            <p className="hero-tagline">
+              {SITE.tagline} Browse subject notes, important and guaranteed
+              questions, short questions and previous question papers, each linked
+              to its original document.
+            </p>
 
-        <ul className="hero-meta">
-          {SITE.meta.map((m) => (
-            <li key={m}>{m}</li>
-          ))}
-        </ul>
+            <form className="hero-search" role="search" onSubmit={onSearchSubmit}>
+              <label className="sr-only" htmlFor="hero-search-input">
+                Search subjects, units, topics and PDFs
+              </label>
+              <input
+                id="hero-search-input"
+                className="hero-search-input"
+                type="search"
+                placeholder="Search subjects, units, topics..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                autoComplete="off"
+              />
+              <button type="submit" className="hero-search-btn">
+                Search
+              </button>
+            </form>
 
-        <div className="hero-actions">
-          <Link className="btn btn-primary" to="/years">
-            <GraduationCap size={18} aria-hidden="true" />
-            Browse Subjects
-          </Link>
-          <Link className="btn btn-secondary" to="/questions/guaranteed">
-            <Target size={18} aria-hidden="true" />
-            Explore Question Sets
-          </Link>
-          <Link className="btn btn-ghost" to="/search">
-            <Search size={18} aria-hidden="true" />
-            Search Study Materials
-          </Link>
+            <div className="hero-actions">
+              <Link className="btn btn-primary" to="/years">
+                <GraduationCap size={18} aria-hidden="true" />
+                Browse Subjects
+              </Link>
+              <button type="button" className="btn btn-secondary" onClick={scrollToMaterials}>
+                Explore Materials
+              </button>
+            </div>
+
+            <ul className="hero-meta">
+              {SITE.meta.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="hero-media" aria-hidden="true">
+            <div className="hero-media-frame">
+              <img
+                src="/images/hero-education.webp"
+                alt=""
+                className="hero-media-img"
+                loading="eager"
+                decoding="async"
+              />
+              <div className="hero-media-badge hero-media-badge-top">
+                <span className="hero-media-badge-value">{resources.totals.files}+</span>
+                <span className="hero-media-badge-label">Study Documents</span>
+              </div>
+              <div className="hero-media-note">
+                <span className="hero-media-note-dot" />
+                <span>Notes • PYQs • Syllabus</span>
+              </div>
+            </div>
+          </div>
         </div>
-
-        <p className="hero-note">{SITE.navNote}</p>
       </section>
 
-      <section className="section">
-        <div className="section-head">
-          <h2 className="section-title">Find your material</h2>
+      <section className="counter-feature reveal" aria-label="Study material highlights">
+        <div className="counter-grid">
+          <div className="single-counter">
+            <h2 className="counter-num">{YEARS.length}</h2>
+            <p className="counter-label">Academic Years</p>
+          </div>
+          <div className="single-counter">
+            <h2 className="counter-num">{totalSubjects}</h2>
+            <p className="counter-label">Subjects Covered</p>
+          </div>
+          <div className="single-counter">
+            <h2 className="counter-num">{resources.totals.files}</h2>
+            <p className="counter-label">Study Documents</p>
+          </div>
+          <div className="single-counter">
+            <h2 className="counter-num">R22</h2>
+            <p className="counter-label">Syllabus Focus</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="section section-intro" id="materials">
+        <div className="section-head section-head-center">
+          <span className="eyebrow">Find Your Material</span>
+          <h2 className="section-title">Start Your Journey With Us</h2>
           <p className="section-sub">
-            Search across {resources.totals.files} documents and {YEARS.length}{" "}
-            years of subjects.
+            Search for a subject or browse by year. Open a subject to find its
+            units, syllabus copy, notes and more.
           </p>
         </div>
-        <SearchBar id="home-search" />
+        <div className="search-inline-wrap">
+          <form className="hero-search hero-search-inline" role="search" onSubmit={onSearchSubmit}>
+            <label className="sr-only" htmlFor="home-search-input">
+              Search subjects, units, topics and PDFs
+            </label>
+            <Search size={20} aria-hidden="true" className="hero-search-icon" />
+            <input
+              id="home-search-input"
+              className="hero-search-input"
+              type="search"
+              placeholder="Search by subject, topic or PDF name..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              autoComplete="off"
+            />
+            <button type="submit" className="hero-search-btn">Search</button>
+          </form>
+        </div>
       </section>
 
-      <section className="section">
+      <section className="section" aria-labelledby="by-year">
         <div className="section-head">
-          <h2 className="section-title">Browse by year</h2>
+          <span className="eyebrow">Browse By Year</span>
+          <h2 className="section-title" id="by-year">
+            Select Your Academic Year
+          </h2>
           <p className="section-sub">
-            Every subject links straight to its original Google Drive folder.
+            Choose your academic year to view all subjects and materials.
           </p>
         </div>
 
@@ -122,15 +219,15 @@ export default function Home() {
           {YEARS.map((year) => {
             const stats = getYearStats(year);
             return (
-              <Link className="year-card" to={`/year/${year.id}`} key={year.id}>
-                <span className="year-card-icon" aria-hidden="true">
-                  <FolderOpen size={22} />
-                </span>
-                <h3 className="year-card-title">{year.name}</h3>
+              <Link key={year.id} to={`/year/${year.id}`} className="year-card">
+                <div className="year-card-icon" aria-hidden="true">
+                  <GraduationCap size={28} strokeWidth={1.8} />
+                </div>
+                <h3 className="year-card-title">{year.title}</h3>
                 <p className="year-card-meta">
-                  {stats.subjects} subjects • {stats.files} documents
+                  {stats.subjects} subjects • {stats.docs} documents
                 </p>
-                <span className="year-card-cta">Open subjects →</span>
+                <span className="year-card-cta">Open subjects</span>
               </Link>
             );
           })}
@@ -139,21 +236,24 @@ export default function Home() {
 
       <QuestionSetsSection />
 
-      <section className="section">
+      <section className="section" aria-labelledby="quick-links">
         <div className="section-head">
-          <h2 className="section-title">Study material &amp; tools</h2>
+          <span className="eyebrow">Study Material &amp; Tools</span>
+          <h2 className="section-title" id="quick-links">
+            Quick Links &amp; Resources
+          </h2>
           <p className="section-sub">
-            Quick access to the resources linked from the original site.
+            Syllabus copies, question sets, result portal and more.
           </p>
         </div>
 
         <div className="quick-grid">
           {QUICK_LINKS.map((item) => {
             const Icon = item.icon;
-            const inner = (
+            const body = (
               <>
                 <span className="quick-card-icon" aria-hidden="true">
-                  <Icon size={20} />
+                  <Icon size={24} strokeWidth={1.8} />
                 </span>
                 <span>
                   <span className="quick-card-title">{item.label}</span>
@@ -161,44 +261,58 @@ export default function Home() {
                 </span>
               </>
             );
-            return item.to ? (
-              <Link className="quick-card" to={item.to} key={item.label}>
-                {inner}
+
+            return item.internal ? (
+              <Link key={item.label} to={item.href} className="quick-card">
+                {body}
               </Link>
             ) : (
               <a
-                className="quick-card"
-                href={item.href}
                 key={item.label}
+                href={item.href}
                 target="_blank"
                 rel="noopener noreferrer"
+                className="quick-card"
               >
-                {inner}
+                {body}
               </a>
             );
           })}
         </div>
       </section>
 
-      <section className="section">
+      <section className="section" aria-labelledby="code-links">
         <div className="section-head">
-          <h2 className="section-title">Coding &amp; placement</h2>
+          <span className="eyebrow">Coding &amp; Placement</span>
+          <h2 className="section-title" id="code-links">
+            Learn Code &amp; Prepare
+          </h2>
           <p className="section-sub">
-            Resources from the Learn Code section.
+            Notes and resources for programming and placement preparation.
           </p>
         </div>
-        <div className="chip-row">
-          {CODE_LINKS.map((link) => (
-            <a
-              className="chip"
-              href={link.url}
-              key={link.label}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {link.label}
-            </a>
-          ))}
+
+        <div className="quick-grid">
+          {CODE_LINKS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <a
+                key={item.label}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="quick-card"
+              >
+                <span className="quick-card-icon" aria-hidden="true">
+                  <Icon size={24} strokeWidth={1.8} />
+                </span>
+                <span>
+                  <span className="quick-card-title">{item.label}</span>
+                  <span className="quick-card-desc">{item.desc}</span>
+                </span>
+              </a>
+            );
+          })}
         </div>
       </section>
 

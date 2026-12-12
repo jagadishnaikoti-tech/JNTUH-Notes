@@ -1,166 +1,245 @@
 /* =========================================================================
    JNTUH Notes - Design tokens
-   Generated with the UI/UX Pro Max skill (design-system output for an
-   education / academic document library).
-
-   Style ......... Swiss Modernism 2.0  (grid system, modular, rational,
-                   clean, mathematical spacing)
-   Palette ....... "Book brown + page amber"  (warm parchment + amber + walnut)
-   Typography .... Cormorant Garamond (headings) + Crimson Pro (body),
-                   Cinzel for the brand wordmark, Atkinson Hyperlegible for
-                   UI chrome / small labels (accessibility recommendation).
-
-   Every value below traces back to the skill's MASTER.md or to one of the
-   supporting domain searches (ux, icons, typography, react).
+   EduLeb-inspired visual system (frontend-only redesign).
+   Palette: indigo primary + navy headings (matched to EduLeb reference).
+   Typography: Jost (headings/UI) + DM Sans (body).
+   All existing variable names are preserved for compatibility.
    ========================================================================= */
-
-/* Fonts are loaded from <link> tags in index.html (preconnect + stylesheet)
-   so they start in parallel with the app bundle instead of blocking on an
-   @import chain inside this stylesheet. */
 
 :root {
   color-scheme: light;
 
-  /* ---- Color: book brown + page amber -------------------------------- */
-  --color-primary: #78716c;
+  /* ---- Brand / core palette (EduLeb-inspired) ------------------------- */
+  --ed-primary: #525fe1;
+  --ed-primary-dark: #3f4bc0;
+  --ed-primary-soft: #eef0ff;
+  --ed-accent: #ff7e4a;
+  --ed-accent-soft: #fff0ea;
+  --ed-warm: #ffb800;
+  --ed-ink: #0b104a;
+  --ed-body: #4a5355;
+  --ed-muted: #6b7071;
+  --ed-line: #e7e7f3;
+  --ed-soft: #f7f7fb;
+  --ed-soft-2: #f2f2f9;
+  --ed-surface: #ffffff;
+  --ed-navy: #0b104a;
+
+  /* ---- Semantic colors (legacy names preserved) ----------------------- */
+  --color-primary: #525fe1;
   --color-on-primary: #ffffff;
-  --color-secondary: #92400e;
+  --color-secondary: #ff7e4a;
   --color-on-secondary: #ffffff;
-  --color-accent: #d97706;
-  --color-on-accent: #1c1917;
-  --color-background: #fffbeb;
-  --color-foreground: #0f172a;
+  --color-accent: #ffb800;
+  --color-on-accent: #0b104a;
+  --color-background: #ffffff;
+  --color-foreground: #0b104a;
   --color-card: #ffffff;
-  --color-card-foreground: #0f172a;
-  --color-muted: #f6f6f6;
-  --color-muted-foreground: #475569;
-  --color-border: #eeeded;
+  --color-card-foreground: #0b104a;
+  --color-muted: #f7f7fb;
+  --color-muted-foreground: #4a5355;
+  --color-border: #e7e7f3;
   --color-destructive: #dc2626;
   --color-on-destructive: #ffffff;
-  --color-ring: #78716c;
+  --color-ring: #525fe1;
 
-  /* Extended (derived from the palette above) */
-  --color-surface: #fffdf5;
-  --color-border-strong: #ddd6c9;
-  --color-accent-soft: #fdf0dc;
-  --color-success: #15803d;
-  --color-success-soft: #ecfdf3;
-  --color-warning-soft: #fff7e6;
+  /* Extended */
+  --color-surface: #ffffff;
+  --color-border-strong: #d6d6e6;
+  --color-accent-soft: #fff8e1;
+  --color-success: #3bbca7;
+  --color-success-soft: #eaf8f5;
+  --color-warning-soft: #fff8e6;
   --color-warning-border: #f3d9a6;
-  --color-warning-fg: #7c4a03;
+  --color-warning-fg: #8a6100;
 
-  /* ---- Sidebar (deep walnut study-desk surface) ----------------------- */
-  --sidebar-bg: #241a12;
-  --sidebar-bg-elev: #2f2317;
-  --sidebar-fg: #efe7db;
-  --sidebar-fg-muted: #b7a895;
+  /* ---- Sidebar (deep navy, EduLeb dark tone) -------------------------- */
+  --sidebar-bg: #0b104a;
+  --sidebar-bg-elev: #141a5e;
+  --sidebar-fg: #f5f6ff;
+  --sidebar-fg-muted: #c7c9e2;
   --sidebar-border: rgba(255, 255, 255, 0.1);
-  --sidebar-hover-bg: rgba(255, 255, 255, 0.07);
-  --sidebar-active-bg: #d97706;
-  --sidebar-active-fg: #1c1917;
+  --sidebar-hover-bg: rgba(255, 255, 255, 0.08);
+  --sidebar-active-bg: #525fe1;
+  --sidebar-active-fg: #ffffff;
 
   /* ---- Typography ----------------------------------------------------- */
-  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --font-brand: "Cinzel", "Cormorant Garamond", Georgia, serif;
-  --font-body: "Crimson Pro", Georgia, "Times New Roman", serif;
-  --font-ui: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI",
-    Roboto, sans-serif;
+  --font-display: "Jost", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-brand: "Jost", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-ui: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-  /* Modular type scale (1.200 minor third, rem) */
+  /* Type scale */
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
+  --text-md: 1rem;
   --text-lg: 1.125rem;
-  --text-xl: 1.375rem;
-  --text-2xl: 1.75rem;
-  --text-3xl: 2.25rem;
-  --text-4xl: 3rem;
-  --text-5xl: 3.75rem;
+  --text-xl: 1.35rem;
+  --text-2xl: 1.875rem;
+  --text-3xl: 2.5rem;
+  --text-4xl: 3.25rem;
+  --text-5xl: 4rem;
 
-  /* ---- Spacing (mathematical scale from the skill) -------------------- */
+  /* ---- Spacing -------------------------------------------------------- */
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 16px;
   --space-lg: 24px;
   --space-xl: 32px;
   --space-2xl: 48px;
-  --space-3xl: 64px;
+  --space-3xl: 80px;
 
   /* ---- Radii ---------------------------------------------------------- */
-  --radius-sm: 6px;
-  --radius: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 20px;
   --radius-pill: 999px;
 
-  /* ---- Shadow depths -------------------------------------------------- */
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 4px 6px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 10px 15px rgba(15, 23, 42, 0.1);
-  --shadow-xl: 0 20px 25px rgba(15, 23, 42, 0.15);
+  /* ---- Shadows -------------------------------------------------------- */
+  --shadow-sm: 0 2px 10px rgba(11, 16, 74, 0.06);
+  --shadow-md: 0 8px 24px rgba(11, 16, 74, 0.08);
+  --shadow-lg: 0 16px 40px rgba(11, 16, 74, 0.1);
+  --shadow-xl: 0 24px 56px rgba(11, 16, 74, 0.14);
 
-  /* ---- Motion (150-300ms, per the skill) ------------------------------ */
-  --motion-fast: 150ms ease;
-  --motion: 200ms ease;
-  --motion-slow: 300ms ease;
+  /* ---- Motion --------------------------------------------------------- */
+  --motion-fast: 180ms ease;
+  --motion: 260ms ease;
+  --motion-slow: 400ms ease;
 
   /* ---- Layout --------------------------------------------------------- */
-  --sidebar-width: 272px;
-  --sidebar-collapsed-width: 76px;
-  --header-height: 66px;
-  --content-max: 1200px;
+  --sidebar-width: 286px;
+  --sidebar-collapsed-width: 78px;
+  --header-height: 84px;
+  --content-max: 1260px;
 
   /* ---- Z-index scale -------------------------------------------------- */
   --z-header: 30;
   --z-drawer: 60;
   --z-overlay: 55;
   --z-modal: 100;
+
+  /* ---- Legacy/clay aliases (auth.css compatibility) ------------------- */
+  --clay-bg: #ffffff;
+  --clay-surface: #fbfbff;
+  --clay-surface-2: #f7f7fb;
+  --clay-primary: #525fe1;
+  --clay-primary-soft: #eef0ff;
+  --clay-secondary: #ff7e4a;
+  --clay-secondary-dark: #e86a38;
+  --clay-secondary-soft: #fff0ea;
+  --clay-cta: #525fe1;
+  --clay-on-cta: #ffffff;
+  --clay-ink: #0b104a;
+  --clay-ink-soft: #2a2f66;
+  --clay-body: #4a5355;
+  --clay-line: #e7e7f3;
+  --clay-border-strong: #d6d6e6;
+  --clay-ring: rgba(82, 95, 225, 0.22);
+  --clay-error: #dc2626;
+  --clay-error-ink: #b42318;
+  --clay-error-soft: #fdeeed;
+  --clay-success-soft: #eaf8f5;
+  --clay-success-ink: #14866f;
+  --clay-warning: #ffb800;
+  --clay-warning-soft: #fff8e6;
+  --clay-warning-ink: #8a6100;
+  --clay-bw: 1px;
+  --clay-bw-sm: 1px;
+  --radius-clay: 10px;
+  --clay-shadow: 0 16px 40px rgba(11, 16, 74, 0.1);
+  --clay-shadow-sm: 0 8px 20px rgba(11, 16, 74, 0.08);
+  --clay-shadow-sm-hover: 0 10px 24px rgba(11, 16, 74, 0.12);
+  --clay-shadow-xs: 0 2px 8px rgba(11, 16, 74, 0.06);
+  --clay-shadow-pop: 0 16px 40px rgba(11, 16, 74, 0.14);
 }
 
 /* -------------------------------------------------------------------------
-   Dark theme ("study at night").
-   Same warm walnut/amber language as the light theme, inverted onto a deep
-   warm-charcoal surface. Chosen (not pure black/OLED) to stay consistent with
-   the brand; every text/background pair still meets WCAG AA (verified).
-   Applied via <html data-theme="dark">.
+   Dark theme
    ------------------------------------------------------------------------- */
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --color-primary: #c9beb0;
-  --color-on-primary: #1a1512;
-  --color-secondary: #f3b968;
-  --color-on-secondary: #1a1512;
-  --color-accent: #e08a1e;
-  --color-on-accent: #1a1512;
-  --color-background: #16120f;
-  --color-foreground: #f2ece2;
-  --color-card: #201a15;
-  --color-card-foreground: #f2ece2;
-  --color-muted: #2a221b;
-  --color-muted-foreground: #b8ab99;
-  --color-border: #33291f;
+  --ed-primary: #7b86ff;
+  --ed-primary-dark: #525fe1;
+  --ed-primary-soft: rgba(82, 95, 225, 0.16);
+  --ed-accent: #ff9670;
+  --ed-accent-soft: rgba(255, 126, 74, 0.14);
+  --ed-warm: #ffca3a;
+  --ed-ink: #f3f4ff;
+  --ed-body: #d4d7ea;
+  --ed-muted: #aeb2cc;
+  --ed-line: #34386a;
+  --ed-soft: #1f2358;
+  --ed-soft-2: #252a63;
+  --ed-surface: #191d4f;
+  --ed-navy: #121542;
+
+  --color-primary: #7b86ff;
+  --color-on-primary: #0b104a;
+  --color-secondary: #ff9670;
+  --color-on-secondary: #1a1020;
+  --color-accent: #ffca3a;
+  --color-on-accent: #1f1b2a;
+  --color-background: #121542;
+  --color-foreground: #f3f4ff;
+  --color-card: #191d4f;
+  --color-card-foreground: #f3f4ff;
+  --color-muted: #1f2358;
+  --color-muted-foreground: #d4d7ea;
+  --color-border: #34386a;
   --color-destructive: #f87171;
-  --color-on-destructive: #1a1512;
-  --color-ring: #e08a1e;
+  --color-on-destructive: #1a1020;
+  --color-ring: #7b86ff;
 
-  --color-surface: #1c1611;
-  --color-border-strong: #4a3c2e;
-  --color-accent-soft: #3a2a15;
-  --color-success: #4ade80;
-  --color-success-soft: #14291b;
-  --color-warning-soft: #3a2a10;
-  --color-warning-border: #6b4e1f;
-  --color-warning-fg: #f3d9a6;
+  --color-surface: #191d4f;
+  --color-border-strong: #4a4f88;
+  --color-accent-soft: rgba(255, 202, 58, 0.12);
+  --color-success: #4adea8;
+  --color-success-soft: rgba(74, 222, 168, 0.12);
+  --color-warning-soft: rgba(255, 202, 58, 0.12);
+  --color-warning-border: #6b5a2a;
+  --color-warning-fg: #ffe08a;
 
-  --sidebar-bg: #1d150f;
-  --sidebar-bg-elev: #271d14;
+  --sidebar-bg: #0b1040;
+  --sidebar-bg-elev: #141a52;
+  --sidebar-fg: #f3f4ff;
+  --sidebar-fg-muted: #c7c9e2;
   --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-hover-bg: rgba(255, 255, 255, 0.07);
+  --sidebar-active-bg: #525fe1;
+  --sidebar-active-fg: #ffffff;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.5);
-  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.55);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.35);
+  --shadow-xl: 0 24px 56px rgba(0, 0, 0, 0.4);
+
+  --clay-bg: #191d4f;
+  --clay-surface: #191d4f;
+  --clay-surface-2: #1f2358;
+  --clay-primary: #7b86ff;
+  --clay-primary-soft: rgba(82, 95, 225, 0.16);
+  --clay-secondary: #ff9670;
+  --clay-secondary-dark: #ff7e4a;
+  --clay-secondary-soft: rgba(255, 126, 74, 0.14);
+  --clay-cta: #525fe1;
+  --clay-on-cta: #ffffff;
+  --clay-ink: #f3f4ff;
+  --clay-ink-soft: #d6d8ee;
+  --clay-body: #d4d7ea;
+  --clay-line: #34386a;
+  --clay-border-strong: #4a4f88;
+  --clay-ring: rgba(123, 134, 255, 0.3);
+  --clay-error: #f87171;
+  --clay-error-ink: #fca5a5;
+  --clay-error-soft: rgba(248, 113, 113, 0.12);
+  --clay-success-soft: rgba(74, 222, 168, 0.12);
+  --clay-success-ink: #86efc8;
+  --clay-warning: #ffca3a;
+  --clay-warning-soft: rgba(255, 202, 58, 0.12);
+  --clay-warning-ink: #ffe08a;
 }
 
 @media (prefers-reduced-motion: reduce) {
