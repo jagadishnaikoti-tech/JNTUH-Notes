@@ -194,6 +194,27 @@ export function seoFor(desc) {
       description =
         "Browse the full JNTUH Notes site map: academic years, CSE & AIML subjects, guaranteed and short questions, syllabus, coding resources and legal pages.";
       break;
+    case "signin":
+      title = "Sign In | JNTUH Notes";
+      description =
+        "Sign in to your JNTUH Notes account to access your account page and saved study preferences.";
+      break;
+    case "signup":
+      title = "Create Account | JNTUH Notes";
+      description =
+        "Create a JNTUH Notes account to access your account page and saved study preferences.";
+      break;
+    case "forgot-password":
+      title = "Reset Password | JNTUH Notes";
+      description =
+        "Reset your JNTUH Notes account password using your registered email address.";
+      break;
+    case "account":
+      title = "My Account | JNTUH Notes";
+      description =
+        "Manage your JNTUH Notes account details and session.";
+      robots = NOINDEX_ROBOTS;
+      break;
     case "privacy":
       title = "Privacy Policy | JNTUH Notes";
       description =
@@ -279,6 +300,17 @@ export function buildCrumbs(desc) {
       });
       return trail;
     }
+    case "signin":
+      return [home, { label: "Sign in", path: "/signin", current: true }];
+    case "signup":
+      return [home, { label: "Create account", path: "/signup", current: true }];
+    case "forgot-password":
+      return [
+        home,
+        { label: "Reset password", path: "/forgot-password", current: true },
+      ];
+    case "account":
+      return [home, { label: "My account", path: "/account", current: true }];
     case "privacy":
       return [
         home,

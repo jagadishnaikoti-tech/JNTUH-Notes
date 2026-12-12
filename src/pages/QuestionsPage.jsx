@@ -297,9 +297,8 @@ export default function QuestionsPage() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              let us know which subject you need
-            </a>
-            .
+              Request more subjects via feedback
+            </a>.
           </div>
         ) : null}
 

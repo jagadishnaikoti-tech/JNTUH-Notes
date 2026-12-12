@@ -33,6 +33,10 @@ export default function AdminLogin() {
     emailRef.current?.focus();
   }, []);
 
+  useEffect(() => {
+    document.title = "Administrator Sign In | JNTUH Notes";
+  }, []);
+
   // A signed-in account without the admin claim must be told, then signed out
   // so the panel is not left in a half-authenticated state.
   useEffect(() => {
@@ -79,7 +83,7 @@ export default function AdminLogin() {
   const unconfigured = status === "unconfigured";
 
   return (
-    <div className="admin-login">
+    <main className="admin-login">
       <div className="admin-login-card">
         <Link className="admin-login-brand" to="/" title="Back to JNTUH Notes">
           <span className="admin-login-mark" aria-hidden="true">
@@ -184,6 +188,6 @@ export default function AdminLogin() {
           </span>
         </p>
       </div>
-    </div>
+    </main>
   );
 }

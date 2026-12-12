@@ -240,7 +240,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .header-brand-mobile {
   display: none; font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; color: var(--ed-ink); white-space: nowrap;
 }
-.header-search { flex: 1; max-width: 420px; margin-left: auto; }
+.header-search { flex: 1; max-width: 100%; margin-left: auto; }
 .header-actions { display: flex; align-items: center; gap: 10px; margin-left: 8px; flex-shrink: 0; }
 .theme-toggle {
   display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 6px;
@@ -382,14 +382,14 @@ ul { margin: 0; padding: 0; list-style: none; }
   font-size: 17px;
   line-height: 1.8;
   color: #4a5355;
-  max-width: 560px;
+  max-width: 100%;
   margin: 0 0 28px;
 }
 .hero-search {
   display: flex;
   align-items: stretch;
   width: 100%;
-  max-width: 560px;
+  max-width: 100%;
   background: #fff;
   border: 1px solid #dee2e6;
   border-radius: 0;
@@ -585,7 +585,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .subject-card-icon { width: 54px; height: 54px; border-radius: 14px; display: grid; place-items: center; background: var(--ed-primary-soft); color: var(--ed-primary); flex-shrink: 0; }
 .subject-card-body { min-width: 0; flex: 1; }
 .subject-name { margin: 0 0 6px; font-size: 20px; color: #0b104a; line-height: 1.35; font-weight: 600; }
-.subject-count, .meta-line { margin: 0; font-size: 14px; color: #4a5355; }
+.subject-count, .meta-line { margin: 0; font-size: 14px; color: #4a5355; overflow-wrap: break-word; word-break: break-all; }
 
 /* ------------------------------------------------------------ Quick grid */
 .quick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
@@ -621,8 +621,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 .question-card:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(11,16,74,0.1); }
 .question-card-icon { width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; background: var(--ed-primary-soft); color: var(--ed-primary); }
-.question-card-title { margin: 0; font-size: 28px; color: #0b104a; }
-.question-card-desc { margin: 0; color: #4a5355; line-height: 1.8; }
+.question-card-title { margin: 0; font-size: 28px; color: #0b104a; overflow-wrap: break-word; }
+.question-card-desc { margin: 0; color: #4a5355; line-height: 1.8; overflow-wrap: break-word; }
 .question-card-meta { display: flex; flex-wrap: wrap; gap: 8px; }
 .qs-badge { display: inline-flex; padding: 6px 14px; border-radius: 4px; background: #f7f7fb; color: #4a5355; font-size: 13px; font-weight: 600; }
 .question-card .question-card-btn { margin-top: auto; align-self: flex-start; }
@@ -684,7 +684,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .empty-state, .error-state { padding: 40px 28px; background: #fff; border: 1px dashed #d6d6e6; border-radius: 16px; text-align: center; color: #4a5355; }
 .empty-state-icon { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 16px; display: grid; place-items: center; background: var(--ed-primary-soft); color: var(--ed-primary); }
 .empty-state h2, .empty-state h3, .error-state h2 { margin-bottom: 8px; color: #0b104a; }
-.empty-state p, .error-state p { margin: 0 auto; max-width: 560px; }
+.empty-state p, .error-state p { margin: 0 auto; max-width: 100%; }
 
 /* --------------------------------------------------------- Subject banner */
 .subject-banner { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; justify-content: space-between; padding: 32px 32px; margin: 18px 0 8px; border-radius: 20px; background: linear-gradient(135deg, #f5f6ff 0%, #fbfbff 100%); border: 1px solid #e9eaf6; }
@@ -719,7 +719,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .sitemap-link.is-current { border-color: #cfd5ff; background: var(--ed-primary-soft); }
 .sitemap-link-label { font-weight: 600; }
 .sitemap-link-meta, .sitemap-link-ext { color: #4a5355; font-size: 0.84rem; }
-.sitemap-group { border: 1px solid #eef0f6; border-radius: 14px; background: #fff; margin-bottom: 14px; overflow: hidden; }
+.sitemap-group { border: 1px solid #eef0f6; border-radius: 14px; background: #fff; margin-bottom: 14px; }
 .sitemap-group-heading { width: 100%; display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 16px 18px; background: transparent; border: none; cursor: pointer; font: inherit; color: #0b104a; text-align: left; }
 .sitemap-group-meta { display: inline-flex; align-items: center; gap: 10px; color: #4a5355; font-size: 0.84rem; }
 .sitemap-count { padding: 2px 8px; border-radius: 999px; background: #f7f7fb; font-weight: 700; font-size: 0.74rem; }

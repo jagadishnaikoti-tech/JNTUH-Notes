@@ -49,7 +49,7 @@ export async function signInAdmin(email, password) {
     PERSISTENCE === "local" ? browserLocalPersistence : browserSessionPersistence
   );
   const credential = await signInWithEmailAndPassword(auth, email.trim(), password);
-  return cred.user;
+  return credential.user;
 }
 
 export async function signOutAdmin() {

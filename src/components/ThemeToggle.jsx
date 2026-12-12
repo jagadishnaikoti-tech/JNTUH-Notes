@@ -7,7 +7,7 @@ import { applyTheme, resolveInitialTheme, storeTheme } from "../lib/theme.js";
  *
  * The initial value comes from <html data-theme> (set by the inline script in
  * index.html before paint), so the button's icon always matches what is shown.
- * Dark is the site default until the visitor chooses otherwise.
+ * Light is the site default until the visitor chooses otherwise.
  */
 export default function ThemeToggle() {
   const [theme, setTheme] = useState(() => {

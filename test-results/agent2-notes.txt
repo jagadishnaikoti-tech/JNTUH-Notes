@@ -1,0 +1,30 @@
+AGENT 2 (Admin Panel & Security QA) - evidence notes
+Date: 2026-12-12
+Scope: read-only inspection + safe local HTTP checks. No source edits. No data mutation.
+
+Environment
+- Prompt target: http://127.0.0.1:5173/ (not connectable via PowerShell Invoke-WebRequest)
+- localhost:5173 returned HTTP 200 for / and /admin/login (SPA shell)
+- netstat showed listener on [::1]:5173 (IPv6 loopback), PID 20640
+- Code Mode browser tool: DISCONNECTED (browser.disconnected on tools.browser.tabs.list())
+- No TEST_USERNAME/TEST_PASSWORD provided; no admin creds.
+
+Key confirmed findings
+- AG2-001 (High): src/lib/adminAuth.js line 52 returns `cred.user` but variable is `credential` -> ReferenceError after successful Firebase sign-in; AdminLogin catches and shows sign-in failure.
+- AG2-002 (Medium): src/pages/admin/AdminPdfActivity.jsx lines 128/153 destructure bySubject/byYear as arrays but analyticsQuery.aggregate returns object arrays.
+- AG2-003 (Medium): vercel.json has no security headers/CSP; index.html has no CSP.
+- AG2-004 (Low/Med data integrity): firestore.rules allow unauthenticated create of validated analyticsEvents (by design) with no App Check/rate limiting.
+- AG2-005 (Low): unrouted/dead admin artifacts; AdminIngest imports missing staging auth exports from adminAuth.js; AdminAlerts/AdminScrape/pages/admin/AdminLayout.jsx empty; AdminDashboard.original.jsx duplicate.
+- AG2-006 (Info/Low): no storage.rules in repo.
+- AG2-007 (Info): /admin/* falls through to notfound SEO meta (noindex,follow) before runtime noindex,nofollow.
+
+Security controls observed
+- RequireAdmin guards protected routes; redirects signed-out/forbidden to /admin/login.
+- AdminAuthContext resolves status via Firebase Auth + custom claim admin==true (getIdTokenResult force refresh).
+- Firestore rules enforce admin claim for reads/writes (except validated analytics create, active channels read, settings/public read).
+- AdminApp sets runtime meta robots noindex,nofollow; analytics.js skips /admin paths.
+- No dangerouslySetInnerHTML/innerHTML sinks in inspected admin code.
+- .env.local gitignored; service account patterns gitignored; dist scan found no private key/service account strings; Firebase web API key pattern present in public bundle (expected).
+
+Blocked
+- Live authenticated admin tests, CRUD, browser UI verification, rule runtime verification.

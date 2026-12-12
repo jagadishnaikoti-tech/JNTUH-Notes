@@ -85,6 +85,13 @@ const ORDINAL_FIXES = [
   [/\bfourth\b/g, "4th"],
 ];
 
+// C++ source/file normalisation: map "c++" / "cpplike" tokens to "cpp"
+// so that searches for C++ gain relevance on C++-extension documents
+// without matching arbitrary "c+" substrings in non-C++ contexts.
+const CPP_FIXES = [
+  [/\\bc\\+\\+/gi, "cpp"],
+];
+
 /** Lower-case, strip accents/punctuation, collapse whitespace. */
 function normalizeText(value) {
   return String(value ?? "")
@@ -97,9 +104,15 @@ function normalizeText(value) {
 
 const compactText = (value) => normalizeText(value).replace(/\s+/g, "");
 
-/** Query-side normalisation (adds ordinal aliases: first -> 1st). */
+// Query-side normalisation (adds ordinal aliases: first -> 1st,
+  // and maps C++ source-file tokens to "cpp" for improved relevance).
+  // CPP_FIXES must come before normalizeText, because normalizeText strips
+  // non‑alphanumeric characters (such as the "++" in "C++").
+/** */
 function normalizeQuery(value) {
-  let out = normalizeText(value);
+  let out = value;
+  for (const [re, replacement] of CPP_FIXES) out = out.replace(re, replacement);
+  out = normalizeText(out);
   for (const [re, replacement] of ORDINAL_FIXES) out = out.replace(re, replacement);
   return out;
 }

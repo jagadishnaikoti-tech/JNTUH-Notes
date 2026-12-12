@@ -125,10 +125,10 @@ export default function AdminPdfActivity() {
                 </tr>
               </thead>
               <tbody>
-                {stats.bySubject.slice(0, 12).map(([subject, count]) => (
-                  <tr key={subject}>
-                    <td>{subject}</td>
-                    <td className="admin-col-num">{formatNumber(count)}</td>
+                {stats.bySubject.slice(0, 12).map((row) => (
+                  <tr key={row.subject || "unknown-subject"}>
+                    <td>{row.subject || "Unknown subject"}</td>
+                    <td className="admin-col-num">{formatNumber(row.count || 0)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -150,10 +150,10 @@ export default function AdminPdfActivity() {
                 </tr>
               </thead>
               <tbody>
-                {stats.byYear.map(([yearName, count]) => (
-                  <tr key={yearName}>
-                    <td>{yearName}</td>
-                    <td className="admin-col-num">{formatNumber(count)}</td>
+                {stats.byYear.map((row) => (
+                  <tr key={row.yearName || "unknown-year"}>
+                    <td>{row.yearName || "Unknown year"}</td>
+                    <td className="admin-col-num">{formatNumber(row.count || 0)}</td>
                   </tr>
                 ))}
               </tbody>

@@ -31,6 +31,14 @@ export function describeRoute(pathname) {
       return { kind: "search", path };
     case "/sitemaps":
       return { kind: "sitemaps", path };
+    case "/signin":
+      return { kind: "signin", path };
+    case "/signup":
+      return { kind: "signup", path };
+    case "/forgot-password":
+      return { kind: "forgot-password", path };
+    case "/account":
+      return { kind: "account", path };
     case "/privacy-policy":
       return { kind: "privacy", path };
     case "/terms-and-conditions":
@@ -47,7 +55,20 @@ export function describeRoute(pathname) {
 
   const yearMatch = /^\/year\/([^/]+)$/.exec(path);
   if (yearMatch) {
-    const year = getYear(yearMatch[1]);
+    let year = getYear(yearMatch[1]);
+    // Support year name aliases: "1st-year", "2nd-year", "3rd-year", "4th-year"
+    if (!year) {
+      const nameToId = {
+        "1st-year": 1,
+        "2nd-year": 2,
+        "3rd-year": 3,
+        "4th-year": 4,
+      };
+      const aliasId = nameToId[yearMatch[1]];
+      if (aliasId !== undefined) {
+        year = getYear(String(aliasId));
+      }
+    }
     if (year) {
       return {
         kind: "year",
