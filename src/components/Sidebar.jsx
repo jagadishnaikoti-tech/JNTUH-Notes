@@ -234,13 +234,6 @@ export default function Sidebar() {
             active={pathname === "/search"}
             collapsed={collapsed}
           />
-          <SidebarItem
-            to="/sitemaps"
-            label="Site Map"
-            icon={MapIcon}
-            active={pathname === "/sitemaps"}
-            collapsed={collapsed}
-          />
 
           <p className="sidebar-section-label">Coding resources</p>
           {CODE_LINKS.map((link) => (
