@@ -2,10 +2,7 @@ import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   BarChart3,
-  BellRing,
-  DownloadCloud,
   ExternalLink,
-  Inbox,
   LayoutDashboard,
   LogOut,
   MousePointerClick,
@@ -13,18 +10,13 @@ import {
 } from "lucide-react";
 import { useAdmin } from "./AdminAuthContext.jsx";
 import { signOutAdmin } from "../../lib/adminAuth.js";
-import SoundToggle from "../SoundToggle.jsx";
-import { useSidebar } from "../../components/SidebarContext.jsx";
-import "../../styles/global.css";
+import "../../styles/admin.css";
 
 const NAV = [
   { to: "/admin/dashboard", label: "Overview", icon: LayoutDashboard },
   { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
   { to: "/admin/pdf-activity", label: "PDF Activity", icon: MousePointerClick },
   { to: "/admin/channels", label: "Channels", icon: Share2 },
-  { to: "/admin/alerts", label: "Alerts", icon: BellRing },
-  { to: "/admin/ingest", label: "Ingestion", icon: Inbox },
-  { to: "/admin/scrape", label: "Scrape", icon: DownloadCloud },
 ];
 
 const TITLES = {
@@ -32,15 +24,11 @@ const TITLES = {
   "/admin/analytics": "Visitor Analytics",
   "/admin/pdf-activity": "PDF Activity",
   "/admin/channels": "Social Channels",
-  "/admin/alerts": "Alert Radar",
-  "/admin/ingest": "Alert Ingestion",
-  "/admin/scrape": "Scrape Notices",
 };
 
 export default function AdminLayout() {
   const { user } = useAdmin();
   const { pathname } = useLocation();
-  const { mobileOpen, toggleMobile, closeMobile, isDesktop } = useSidebar();
   const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
@@ -60,15 +48,11 @@ export default function AdminLayout() {
 
   return (
     <div className="admin-shell">
-      <aside
-        className={`admin-sidebar ${mobileOpen ? "is-open" : ""}`}
-        onClick={function(e) {
-          if (e.target === this) closeMobile();
-        }}
-        aria-label="Admin navigation"
-      >
+      <aside className="admin-sidebar">
         <div className="admin-brand">
-          <span className="admin-brand-mark" aria-hidden="true">JN</span>
+          <span className="admin-brand-mark" aria-hidden="true">
+            JN
+          </span>
           <span className="admin-brand-text">
             <strong>JNTUH Notes</strong>
             <small>Administration</small>
@@ -82,8 +66,8 @@ export default function AdminLayout() {
               <NavLink
                 key={item.to}
                 to={item.to}
-                className={
-                  `admin-nav-link${isActive(item.to) ? " is-active" : ""}`
+                className={({ isActive }) =>
+                  `admin-nav-link${isActive ? " is-active" : ""}`
                 }
               >
                 <Icon size={17} aria-hidden="true" />
@@ -119,7 +103,6 @@ export default function AdminLayout() {
         <header className="admin-topbar">
           <h1 className="admin-title">{TITLES[pathname] || "Administration"}</h1>
           <div className="admin-topbar-right">
-            <SoundToggle />
             <span className="admin-user" title={user?.email || ""}>
               {user?.email || "administrator"}
             </span>
@@ -129,21 +112,10 @@ export default function AdminLayout() {
             </NavLink>
           </div>
         </header>
-
         <main className="admin-content">
           <Outlet />
         </main>
       </div>
-
-      {mobileOpen ? (
-        <div className="admin-overlay" onClick={closeMobile} />
-      ) : null}
     </div>
   );
-}
-
-function isActive(pathname) {
-  return (linkPathname) =>
-    linkPathname === pathname ||
-    (linkPathname !== "/" && pathname.startsWith(linkPathname + "/"));
 }

@@ -1,20 +1,15 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route, Outlet, useLocation } from "react-router-dom";
-import { Loader2 } from "lucide-react";
+import Sidebar from "./components/Sidebar.jsx";
 import Header from "./components/Header.jsx";
 import SearchShortcut from "./components/SearchShortcut.jsx";
-import ScrollEffects from "./components/ScrollEffects.jsx";
-import BackToTop from "./components/BackToTop.jsx";
-import { SidebarProvider } from "./components/SidebarContext.jsx";
+import { SidebarProvider, useSidebar } from "./components/SidebarContext.jsx";
 import { ModalProvider } from "./components/ModalContext.jsx";
 import { ToastProvider } from "./components/ToastContext.jsx";
-import { AuthProvider } from "./context/AuthContext.jsx";
 import ScrollToTop from "./components/ScrollToTop.jsx";
-import ClickSounds from "./components/ClickSounds.jsx";
 import PageViewTracker from "./components/analytics/PageViewTracker.jsx";
 import PdfClickTracker from "./components/analytics/PdfClickTracker.jsx";
 import ConsentBanner from "./components/analytics/ConsentBanner.jsx";
-import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import Home from "./pages/Home.jsx";
 import YearSelect from "./pages/YearSelect.jsx";
 import YearSubjects from "./pages/YearSubjects.jsx";
@@ -25,13 +20,7 @@ import QuestionsPage from "./pages/QuestionsPage.jsx";
 import PrivacyPolicy from "./pages/PrivacyPolicy.jsx";
 import TermsConditions from "./pages/TermsConditions.jsx";
 import SiteMap from "./pages/SiteMap.jsx";
-import SignIn from "./pages/SignIn.jsx";
-import SignUp from "./pages/SignUp.jsx";
-import ForgotPassword from "./pages/ForgotPassword.jsx";
-import Account from "./pages/Account.jsx";
 import NotFound from "./pages/NotFound.jsx";
-import AlertRadar from "./pages/AlertRadar.jsx";
-import AlertDetail from "./pages/AlertDetail.jsx";
 import { applyRouteHead } from "./lib/head.js";
 
 // The whole admin area (and the Firebase Auth/Firestore SDKs it needs) is code
@@ -40,6 +29,7 @@ const AdminApp = lazy(() => import("./pages/admin/AdminApp.jsx"));
 
 function Layout() {
   const { pathname } = useLocation();
+  const { collapsed, mobileOpen } = useSidebar();
 
   // Keep every SEO-relevant <head> tag accurate per route (title, description,
   // robots, canonical, Open Graph, Twitter and JSON-LD).
@@ -47,42 +37,42 @@ function Layout() {
     applyRouteHead(pathname);
   }, [pathname]);
 
+  const shellClass =
+    "app-shell" +
+    (collapsed ? " is-collapsed" : "") +
+    (mobileOpen ? " is-mobile-open" : "");
+
   return (
-    <div className="app-shell">
+    <div className={shellClass}>
       <ScrollToTop />
       <SearchShortcut />
-      <ScrollEffects />
       {/* First-party analytics: page views + PDF click tracking (public only). */}
       <PageViewTracker />
       <PdfClickTracker />
-      <Header />
+      <Sidebar />
       <div className="app-main">
+        <Header />
         <div className="app-content">
           <Outlet />
         </div>
       </div>
-      <BackToTop />
       <ConsentBanner />
     </div>
   );
 }
 
-// The public shell owns the student auth provider. The admin area is mounted
-// outside it, so its own (separate) auth provider is unaffected.
-function PublicLayout() {
-  return (
-    <AuthProvider>
-      <Layout />
-    </AuthProvider>
-  );
-}
-
 function AdminFallback() {
   return (
-    <div className="route-loading" role="status" aria-live="polite">
-      <span className="route-loading-mark" aria-hidden="true">
-        <Loader2 size={24} />
-      </span>
+    <div
+      role="status"
+      style={{
+        minHeight: "100vh",
+        display: "grid",
+        placeItems: "center",
+        fontFamily: "system-ui, sans-serif",
+        color: "#78716c",
+      }}
+    >
       Loading administration…
     </div>
   );
@@ -91,13 +81,10 @@ function AdminFallback() {
 export default function App() {
   return (
     <ModalProvider>
-      {/* One delegated listener drives the subtle click sound for every control
-          (public chrome and admin alike). Renders nothing. */}
-      <ClickSounds />
       <ToastProvider>
         <SidebarProvider>
           <Routes>
-            <Route element={<PublicLayout />}>
+            <Route element={<Layout />}>
               <Route path="/" element={<Home />} />
               <Route path="/years" element={<YearSelect />} />
               <Route path="/year/:yearId" element={<YearSubjects />} />
@@ -108,24 +95,6 @@ export default function App() {
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
               <Route path="/terms-and-conditions" element={<TermsConditions />} />
               <Route path="/sitemaps" element={<SiteMap />} />
-
-              {/* Student authentication */}
-              <Route path="/signin" element={<SignIn />} />
-              <Route path="/signup" element={<SignUp />} />
-              <Route path="/forgot-password" element={<ForgotPassword />} />
-              <Route
-                path="/account"
-                element={
-                  <ProtectedRoute>
-                    <Account />
-                  </ProtectedRoute>
-                }
-              />
-
-              {/* JNTUH Alert Radar (public). Reads published alerts only. */}
-              <Route path="/alerts" element={<AlertRadar />} />
-              <Route path="/alerts/:id" element={<AlertDetail />} />
-
               <Route path="*" element={<NotFound />} />
             </Route>
 

@@ -37,7 +37,7 @@ export default function YearSelect() {
                 <p className="year-card-meta">
                   {stats.subjects} subjects • {stats.files} documents
                 </p>
-                <span className="year-card-cta">Open subjects</span>
+                <span className="year-card-cta">Open subjects →</span>
               </Link>
             );
           })}

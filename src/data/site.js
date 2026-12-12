@@ -45,7 +45,7 @@ export const SITE = {
   developer: "Jagadish",
   heading: "JNTUH Notes",
   tagline:
-    "Your one-stop hub for JNTUH R22 CSE, AIML & AIDS! Get notes, important questions, and previous papers.",
+    "Organised B.Tech CSE & AIML study material for the JNTUH R22 regulation.",
   meta: [
     "Course: B.Tech",
     "Branch: CSE & AIML",

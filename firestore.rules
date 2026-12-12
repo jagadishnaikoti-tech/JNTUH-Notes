@@ -1,24 +1,15 @@
 rules_version = '2';
 
 // ===========================================================================
-// JNTUH Notes - Cloud Firestore security rules for the PRODUCTION project
-//
-// This ruleset is deployed to the `(default)` database of the production
-// project (`jntuh-notes-6ef74`). This is the PUBLIC database: alerts,
-// analyticsEvents, channels, settings and users all live here. The collector's
-// staging collections live in the separate project `jntuh-notes-staging` with
-// its own ruleset, firestore.staging.rules.
+// JNTUH Notes - Cloud Firestore security rules
 //
 // Threat model
 //   * Visitors are anonymous and may only CREATE validated analytics events.
 //     They can never read other visitors' events, update or delete anything.
 //   * Only an authenticated administrator may read analytics or manage
-//     channels, alerts and settings. "Administrator" means a Firebase Auth user
-//     carrying the custom claim `admin == true`. Creating an account never
-//     grants this - the claim is set out-of-band with the Admin SDK (see
-//     scripts/set-admin.mjs).
-//   * Alert Radar visitors may read PUBLISHED alerts only; every alert write
-//     (create/update/publish/unpublish/delete) is admin-only.
+//     channels/settings. "Administrator" means a Firebase Auth user carrying the
+//     custom claim `admin == true`. Creating an account never grants this - the
+//     claim is set out-of-band with the Admin SDK (see scripts/set-admin.mjs).
 //   * Daily aggregates are written only by a trusted backend; the client can
 //     never write them.
 //
@@ -95,119 +86,8 @@ service cloud.firestore {
     match /channels/{channelId} {
       allow read: if isAdmin() || resource.data.active == true;
       allow create, update: if isAdmin() && validChannel(request.resource.data);
-      allow delete: if false;
+      allow delete: if isAdmin();
     }
-
-    // ---- alerts/{alertId} --------------------------------------------------
-    // JNTUH Alert Radar. Public visitors may read PUBLISHED alerts only, and
-    // their query MUST filter `status == "published"` (the rules require it).
-    // Administrators manage everything and are the only writers, so the
-    // verification metadata (verifiedAt / verifiedBy) can never be set or
-    // altered by an unprivileged user.
-
-    function validAlert(d) {
-      return d.keys().hasOnly([
-          'title', 'summary', 'category', 'sourceName', 'sourceUrl',
-          'publishedAt', 'deadlineAt', 'status', 'pinned', 'audience', 'tags',
-          'verifiedAt', 'verifiedBy', 'createdBy', 'updatedBy', 'createdAt',
-          'updatedAt', 'schemaVersion'
-        ])
-        && d.keys().hasAll([
-          'title', 'summary', 'category', 'sourceUrl', 'status', 'pinned',
-          'createdBy', 'updatedBy', 'createdAt', 'updatedAt', 'schemaVersion'
-        ])
-        && isString(d.title, 200) && d.title.size() >= 3
-        && isString(d.summary, 600) && d.summary.size() >= 1
-        && d.category in ['exams', 'timetable', 'calendar', 'results',
-              'admissions', 'scholarship', 'deadline', 'general']
-        && isString(d.sourceName, 80)
-        && isString(d.sourceUrl, 500) && d.sourceUrl.matches('^https?://.+')
-        && d.status in ['draft', 'published']
-        && d.pinned is bool
-        && d.schemaVersion is number
-        && d.createdAt is timestamp && d.updatedAt is timestamp
-        && isString(d.createdBy, 200) && isString(d.updatedBy, 200)
-        && (!d.keys().hasAny(['publishedAt']) || d.publishedAt == null
-              || d.publishedAt is timestamp)
-        && (!d.keys().hasAny(['deadlineAt']) || d.deadlineAt == null
-              || d.deadlineAt is timestamp)
-        && (!d.keys().hasAny(['verifiedAt']) || d.verifiedAt == null
-              || d.verifiedAt is timestamp)
-        && (!d.keys().hasAny(['verifiedBy']) || isString(d.verifiedBy, 200))
-        // Hardening: a PUBLISHED alert must carry verification metadata -
-        // verifiedAt is a real timestamp and verifiedBy a non-empty actor.
-        // The update rules below permit them to be set only by a separate
-        // draft verification transition; publishing never stamps them.
-        && (d.status != 'published'
-              || (d.keys().hasAll(['verifiedAt', 'verifiedBy'])
-                    && d.verifiedAt is timestamp
-                    && isString(d.verifiedBy, 200) && d.verifiedBy.size() >= 1))
-        && (!d.keys().hasAny(['audience']) || d.audience is list)
-        && (!d.keys().hasAny(['tags']) || d.tags is list);
-    }
-
-    function hasNoVerification(d) {
-      return d.get('verifiedAt', null) == null
-        && d.get('verifiedBy', '') == '';
-    }
-
-    function verificationMetadataUnchanged(existing, next) {
-      return next.get('verifiedAt', null) == existing.get('verifiedAt', null)
-        && next.get('verifiedBy', '') == existing.get('verifiedBy', '');
-    }
-
-    function validVerificationTransition(existing, next) {
-      return verificationMetadataUnchanged(existing, next)
-        || (existing.status == 'draft'
-          && next.status == 'draft'
-          && hasNoVerification(existing)
-          && next.diff(existing).affectedKeys().hasOnly([
-            'verifiedAt', 'verifiedBy', 'updatedBy', 'updatedAt'
-          ])
-          && next.verifiedAt == request.time
-          && next.verifiedBy == request.auth.token.get('email', request.auth.uid)
-          && isString(next.verifiedBy, 200)
-          && next.verifiedBy.size() >= 1);
-    }
-
-    function validAlertCreate(d) {
-      // New alerts must enter through the draft -> verified -> published
-      // workflow. Creation can never supply verification metadata.
-      return validAlert(d) && d.status == 'draft' && hasNoVerification(d);
-    }
-
-    function validAlertUpdate(existing, next) {
-      return validAlert(next)
-        && validVerificationTransition(existing, next)
-        // Publishing is a separate update after verification. The timestamp
-        // and actor must already be present and must not change as it publishes.
-        && (next.status != 'published'
-          || existing.status == 'published'
-          || (existing.status == 'draft'
-            && existing.verifiedAt is timestamp
-            && isString(existing.verifiedBy, 200)
-            && existing.verifiedBy.size() >= 1
-            && next.diff(existing).affectedKeys().hasOnly([
-              'status', 'updatedBy', 'updatedAt'
-            ])));
-    }
-
-    match /alerts/{alertId} {
-      allow read: if isAdmin() || resource.data.status == 'published';
-      allow create: if isAdmin() && validAlertCreate(request.resource.data);
-      allow update: if isAdmin()
-        && validAlertUpdate(resource.data, request.resource.data);
-      allow delete: if false;
-    }
-
-    // ---- ingest* staging collections: NOT in this project ------------------
-    // The collector staging collections (ingestItems / ingestRuns /
-    // ingestSourceHealth) live in the separate project `jntuh-notes-staging`,
-    // and their rules live in `firestore.staging.rules`. They are deliberately
-    // absent here, so this ruleset denies every client (including an
-    // administrator) access to those collection names in production. That is
-    // what makes a misconfigured client fail loudly instead of silently reading
-    // or writing staging data in the public database. See collector/SECURITY.md.
 
     // ---- settings/{docId} --------------------------------------------------
     // Public website settings. Only the `public` document is world-readable.
@@ -218,32 +98,12 @@ service cloud.firestore {
     }
 
     // ---- users/{uid} -------------------------------------------------------
-    // Optional student profile document (display name, email, timestamps).
-    // Authorization NEVER reads from here - the `admin` custom claim is
-    // authoritative. These rules let a student maintain only their own display
-    // name, and prevent privilege escalation through document fields.
-
-    function validProfileCreate(d) {
-      return d.keys().hasOnly(['displayName', 'email', 'createdAt', 'updatedAt'])
-        && d.keys().hasAll(['displayName'])
-        && isString(d.displayName, 120)
-        && (!d.keys().hasAny(['email']) || isString(d.email, 200));
-    }
-
-    function validProfileUpdate(d, existing) {
-      return d.diff(existing).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt'])
-        && isString(d.displayName, 120)
-        && (!d.keys().hasAny(['email']) || isString(d.email, 200));
-    }
+    // Optional administrator profile/role metadata. Roles are NOT read from
+    // here for authorization (custom claims are authoritative); these rules
+    // simply prevent self-service writes or privilege escalation via documents.
 
     match /users/{uid} {
-      allow read: if (isSignedIn() && request.auth.uid == uid) || isAdmin();
-      allow create: if isSignedIn() && request.auth.uid == uid
-        && validProfileCreate(request.resource.data);
-      allow update: if isSignedIn() && request.auth.uid == uid
-        && validProfileUpdate(request.resource.data, resource.data);
-      allow delete: if false;
-      // Administrators retain full access to every profile.
+      allow read: if isSignedIn() && request.auth.uid == uid;
       allow write: if isAdmin();
     }
 

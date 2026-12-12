@@ -65,8 +65,6 @@ export default function Footer() {
               <li key={item}>{item}</li>
             ))}
           </ul>
-
-          <SocialChannels />
         </div>
 
         <nav className="footer-col" aria-label="Quick links">
@@ -177,7 +175,9 @@ export default function Footer() {
           </ul>
         </nav>
 
+        <SocialChannels />
       </div>
+
       <div className="footer-bottom">
         <p className="footer-copy">
           © {year} {SITE.heading}. All rights reserved.

@@ -83,9 +83,14 @@ export function websiteJsonLd() {
     alternateName: "JNTUH B.Tech Notes",
     url: absoluteUrl("/"),
     inLanguage: SITE_LOCALE,
-    // No `SearchAction`/sitelinks search box: Google retired that SERP feature
-    // (2024-11-21) and removed its documentation, and our `/search` target is
-    // `noindex` anyway, so the action could never render.
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: absoluteUrl("/search") + "?q={search_term_string}",
+      },
+      "query-input": "required name=search_term_string",
+    },
   };
 }
 
@@ -194,46 +199,10 @@ export function seoFor(desc) {
       description =
         "How JNTUH Notes handles local storage, third-party services and external document links.";
       break;
-    case "signin":
-      title = "Sign In | JNTUH Notes";
-      description =
-        "Sign in to your JNTUH Notes account to manage your profile and study tools.";
-      robots = NOINDEX_ROBOTS;
-      break;
-    case "signup":
-      title = "Create Account | JNTUH Notes";
-      description =
-        "Create a free JNTUH Notes account. Reading and downloading study material never requires an account.";
-      robots = NOINDEX_ROBOTS;
-      break;
-    case "forgot":
-      title = "Reset Password | JNTUH Notes";
-      description =
-        "Request a password reset link for your JNTUH Notes account.";
-      robots = NOINDEX_ROBOTS;
-      break;
-    case "account":
-      title = "Your Account | JNTUH Notes";
-      description = "Manage the details of your JNTUH Notes account.";
-      robots = "noindex, nofollow";
-      break;
     case "terms":
       title = "Terms & Conditions | JNTUH Notes";
       description =
         "The terms and conditions that apply to using the JNTUH Notes study-material website.";
-      break;
-    case "alerts":
-      title = "JNTUH Alert Radar | Verified Notices, Deadlines & Updates";
-      description =
-        "A hand-verified, unofficial feed of JNTUH notices: exam updates, results, timetables, admissions, scholarships and deadlines, each linked to its official source.";
-      break;
-    case "alert":
-      // Detail pages are rendered client-side from live data, so they are kept
-      // out of the index until there is a prerendered copy to point at.
-      title = "JNTUH Alert | JNTUH Alert Radar";
-      description =
-        "A hand-verified JNTUH notice from the Alert Radar. Always confirm the details on the official JNTUH website before acting.";
-      robots = NOINDEX_ROBOTS;
       break;
     default:
       title = "Page Not Found | JNTUH Notes";
@@ -319,25 +288,6 @@ export function buildCrumbs(desc) {
       return [
         home,
         { label: "Terms & Conditions", path: "/terms-and-conditions", current: true },
-      ];
-    case "signin":
-      return [home, { label: "Sign in", path: "/signin", current: true }];
-    case "signup":
-      return [home, { label: "Create account", path: "/signup", current: true }];
-    case "forgot":
-      return [
-        home,
-        { label: "Reset password", path: "/forgot-password", current: true },
-      ];
-    case "account":
-      return [home, { label: "Your account", path: "/account", current: true }];
-    case "alerts":
-      return [home, { label: "Alert Radar", path: "/alerts", current: true }];
-    case "alert":
-      return [
-        home,
-        { label: "Alert Radar", path: "/alerts" },
-        { label: "Alert", path: desc.path, current: true },
       ];
     default:
       return [home, { label: "Page not found", path: desc.path, current: true }];

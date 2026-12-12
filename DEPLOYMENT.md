@@ -25,68 +25,30 @@ npm run build     # -> ./dist
 - favicon set (`favicon.svg`, `favicon.ico`, `favicon-32.png`, `apple-touch-icon.png`),
   `og-image.png` (1200×630 social card), `site.webmanifest`
 - `robots.txt` (allows crawling, references the absolute sitemap URL)
-- `sitemap.xml` (built from the real route + resource inventory, 67 URLs)
+- `sitemap.xml` (built from the real route + resource inventory, 66 URLs)
 - one static HTML document per canonical route, both as `dist/<route>/index.html`
   and `dist/<route>.html` (see section 2)
 
-There is no application server. Firebase client configuration is supplied as
-Vite build-time environment variables: set `VITE_FIREBASE_*` in the local
-environment before `npm run build`, or in the hosting provider's build
-environment before its build runs. Vite embeds these values in the browser
-bundle, so changing a value requires a new build and deployment; they are not
-runtime server variables. Firebase web-config values are public, not secrets.
-Never place service-account credentials or private keys in `VITE_*` variables.
-Access control belongs in Firebase Auth and Firestore rules. See `.env.example`
-and [`docs/ADMIN_SETUP.md`](docs/ADMIN_SETUP.md).
+There is no server code and no environment variables.
 
 ### SPA routing
 
-`vercel.json` declares `cleanUrls: true` and the catch-all rewrite that sends
-unknown paths to the SPA shell:
+`vercel.json` enables `cleanUrls: true` and contains the rewrite that sends
+unknown paths to `index.html`:
 
 ```json
 {
   "cleanUrls": true,
-  "rewrites": [{ "source": "/(.*)", "destination": "/index" }]
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
 }
 ```
 
-> **Why the destination has no `.html`:** when `cleanUrls: true` is set, Vercel
-> strips the `.html` extension at build time, so the built entry document is
-> addressable as `/index` (a request for `/index.html` is redirected to `/`).
-> A rewrite destination of `/index.html` therefore points at a path that no
-> longer exists, the rewrite resolves to nothing, and Vercel returns its
-> plain-text 404. The destination must be the extension-less `/index` — this is
-> the documented form for `cleanUrls` projects.
-
-Earlier revisions combined `cleanUrls: true` with
-`"destination": "/index.html"`, which is why every prerendered route still
-loaded while non-prerendered paths such as `/alerts/:id` or `/admin/ingest`
-returned Vercel's plain-text 404. `cleanUrls` itself was never the problem: a
-request for `/index.html` or `/year/2.html` returns a `308` redirect to the
-clean URL.
-
-Real files are still served before the rewrite, so every route continues to
-exist as a real file after the build. `scripts/gen-seo.mjs` writes prerendered
-documents for the public routes (`dist/<route>/index.html` + `dist/<route>.html`)
-**and** for the private admin routes (`dist/admin/**/index.html` +
-`dist/admin/*.html`, each with a `noindex, nofollow` head and no sitemap entry).
-This is what makes deep links such as `/year/2`, `/questions/guaranteed`,
-`/sitemaps` and `/admin/login` load correctly on a fresh request or refresh,
-independently of the rewrite. The rewrite only adds the SPA fallback for paths
-that have no real file (for example `/alerts/:id`, `/admin/ingest`, or an
-unknown URL), which then render the client app — including its client-side 404 —
-instead of Vercel's plain-text 404.
-
-The public alert feed is `/alerts`; it has a generated route document. Alert
-details use `/alerts/:id` and are resolved by the client at request time, so
-individual alert IDs do not get separate static documents or sitemap entries.
-Both public views read published alerts only; drafts and missing IDs are not
-available through the public detail route.
-
-> **Status:** the corrected `/index` destination is in the repository but is
-> **not yet verified in production.** Confirm it on a Vercel **preview**
-> deployment before promoting to production.
+Vercel serves real static files (assets, favicons, `robots.txt`, `sitemap.xml`,
+`og-image.png`, and every prerendered `<route>/index.html` / `<route>.html`)
+before the rewrite, so only genuinely missing paths fall through to the app.
+This is what makes deep links such as `/year/2`, `/questions/guaranteed` and
+`/privacy-policy` work on a hard refresh — with correct per-page metadata in
+the raw HTML. Any other static host must configure the equivalent SPA fallback.
 
 ---
 
@@ -100,14 +62,12 @@ so it can never drift from the site.
 
 | Item | What is generated |
 | --- | --- |
-| Core route HTML | `dist/<route>/index.html` + `dist/<route>.html` for 68 generated route descriptors (home, years, subjects, question sets, coding resources, alerts, site map, legal pages, search); `/search` is noindex and omitted from the sitemap |
-| Student auth documents | Four noindex route documents for `/signin`, `/signup`, `/forgot-password` and `/account`; none appear in the sitemap |
-| Admin documents | `dist/admin/**/index.html` + `dist/admin/*.html` for the 6 private admin routes, each with a `noindex, nofollow` head and no sitemap entry — present only so `/admin/*` deep links resolve on the static host |
+| Per-route HTML | `dist/<route>/index.html` + `dist/<route>.html` for all 67 routes (home, years, subjects, question sets, coding resources, site map, legal pages, search) |
 | Canonical URLs | Absolute, HTTPS, no trailing slash, one URL per page (`https://jntuh-notes.vercel.app/<route>`) |
-| Structured data | `WebSite` on the home page; `BreadcrumbList` on every other page — matching the visible breadcrumbs |
-| `sitemap.xml` | 67 indexable URLs (search excluded); well-formed XML; regenerated on every build |
+| Structured data | `WebSite` (with `SearchAction`) on the home page; `BreadcrumbList` on every other page — matching the visible breadcrumbs |
+| `sitemap.xml` | 66 indexable URLs (search excluded); well-formed XML; regenerated on every build |
 | `robots.txt` | Allows all public content, points to the absolute sitemap URL |
-| `noindex` | Applied to `/search` (utility page, excluded from the sitemap), to the client-rendered 404, and to every `/admin/*` document (`noindex, nofollow`) |
+| `noindex` | Applied only to `/search` (utility page, excluded from the sitemap) and to the client-rendered 404 |
 | Social sharing | `og-image.png` (real brand asset) + OG/Twitter tags on every page |
 
 ### Crawling / rendering model (honest assessment)
@@ -176,7 +136,7 @@ required. Once available:
 - Hard-refresh a deep link, e.g. `https://<domain>/privacy-policy`, and confirm
   it renders (not a 404).
 - `https://<domain>/robots.txt` returns the text file; `https://<domain>/sitemap.xml`
-  returns XML with 67 URLs.
+  returns XML with 65 URLs.
 - View the page source of `/year/2` and confirm its own `<title>`, meta
   description, canonical and JSON-LD are present (not the homepage defaults).
 
@@ -223,8 +183,8 @@ For Google Search Console:
 | --- | --- |
 | Production build (`npm run build`, incl. sitemap + prerendered head) | ✅ passing |
 | SPA deep-link refresh | ✅ confirmed locally via `vite preview` |
-| Per-route title/description/canonical/robots (68 core route documents) | ✅ 68 unique, validated |
-| `sitemap.xml` (67 URLs, well-formed, canonical, from real data) | ✅ validated |
+| Per-route title/description/canonical/robots (66 documents) | ✅ 66 unique, validated |
+| `sitemap.xml` (66 URLs, well-formed, canonical, from real data) | ✅ validated |
 | `robots.txt` (allow-all + sitemap reference) | ✅ in place |
 | Structured data (`WebSite` + `BreadcrumbList`) | ✅ validates (JSON-LD parse-checked on all routes) |
 | Open Graph / Twitter card + `og-image.png` | ✅ in place |

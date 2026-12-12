@@ -22,11 +22,11 @@ invented.
 - **Lucide React** (single SVG icon set)
 - Plain **CSS3** with a token-based design system:
   `src/styles/tokens.css` (tokens) + `src/styles/global.css` (components)
-- **Google Fonts**: Fredoka (headings), DM Sans (body & UI)
+- **Google Fonts**: Cormorant Garamond (headings), Crimson Pro (body),
+  Cinzel (brand wordmark), Atkinson Hyperlegible (UI chrome)
 
-No custom backend is required for resource browsing. Optional account, alerts
-and admin features use Firebase. All study documents live on public Google Drive
-folders and are linked with their original URLs.
+No backend is required. All documents live on public Google Drive folders and are
+linked with their original URLs.
 
 ---
 
@@ -43,18 +43,6 @@ Production build & preview:
 npm run build    # outputs to ./dist
 npm run preview  # serve the production build locally
 ```
-
-### Firebase client configuration
-
-The browser app reads `VITE_FIREBASE_*` values from Vite's environment at
-**build time**. Set them in `.env.local` for local development or in the hosting
-provider's build environment (for example, Vercel project environment
-variables) before building. Changing them requires a new build and deployment;
-they are not runtime server settings. These Firebase web-config values are
-public and are embedded in the browser bundle, so never put private keys or
-service-account credentials in `VITE_*` variables. Firebase Auth and Firestore
-rules—not the web config—control access. See `.env.example` and
-[`docs/ADMIN_SETUP.md`](docs/ADMIN_SETUP.md) for setup details.
 
 > **Deployment note:** the app uses `BrowserRouter`. When hosting `dist/` on a
 > static server, configure an SPA fallback so unknown paths serve `index.html`
@@ -78,18 +66,9 @@ rules—not the web config—control access. See `.env.example` and
 | `/privacy-policy` | Privacy Policy |
 | `/terms-and-conditions` | Terms & Conditions |
 | `/sitemaps` | HTML site map (human-readable) |
-| `/signin` | Student sign-in |
-| `/signup` | Student sign-up |
-| `/forgot-password` | Request a password reset email |
-| `/account` | Student account (private, sign-in required) |
-| `/alerts` | Public alert radar (published alerts only) |
-| `/alerts/:id` | Public detail for a published alert |
 | `/admin/login` | Admin sign-in (private) |
 | `/admin/dashboard`, `/admin/analytics`, `/admin/pdf-activity`, `/admin/channels` | Admin panel (private, login + `admin` claim required) |
 | `*` | Not found (404) |
-
-The alert pages require no visitor sign-in; unpublished or missing alert IDs are
-not returned by the public detail view.
 
 ---
 
@@ -123,8 +102,8 @@ the search moves to a full-width second row.
 
 ### Light and dark mode
 
-A header toggle switches the whole palette between the deep-ink **clay dark**
-theme (the default) and a warm cream clay light theme. Once the visitor
+A header toggle switches the whole palette between the warm parchment light
+theme and a warm-charcoal dark theme. **Dark is the default**; once the visitor
 uses the toggle the choice is stored in `localStorage` (`ln:theme`) and wins on
 later visits. An inline script in `index.html` applies the saved theme before the
 first paint (no flash), and the browser `theme-color` is kept in sync. Both
@@ -186,36 +165,6 @@ dynamic year, and the preserved "Developed by Jagadish" attribution.
   Google tag. GA4's default "Enhanced measurement → page changes based on
   browser history events" tracks SPA route changes.
 
-### Student accounts (Firebase Auth)
-
-The public site stays fully usable without an account. Student sign-in is an
-optional extra, built on the official Firebase JS SDK (v11) and the existing
-Firebase app — no second app is created and the SDK still loads only when a
-public page actually needs it.
-
-- **Pages** (`/signin`, `/signup`, `/forgot-password`, `/account`): branded,
-  accessible forms with show/hide password, inline validation, a password
-  strength hint, clear error and loading states and duplicate-submit
-  protection. Password reset emails are real Firebase emails and the flow never
-  reveals whether an address is registered.
-- **Header & sidebar**: signed out shows *Sign in* and *Create account*; signed
-  in shows the student's display name with an account menu (My account, Sign
-  out). The controls update automatically from the Firebase auth-state listener
-  — nothing signed-in is shown until the auth state resolves.
-- **Profiles**: an optional `users/{uid}` document stores only `displayName`,
-  `email`, `createdAt` and `updatedAt`. Writes are best-effort and never block
-  authentication. A student can read and update only their own profile and the
-  permitted fields; roles are never stored in Firestore.
-- **Authorization** is unchanged: administration is a Firebase Auth custom claim
-  (`admin == true`), so creating a student account can never grant admin access.
-- **Redirects** are validated (`safeNext`) so `?next=` can only ever point at an
-  in-site path (no open redirect).
-
-Setup (Email/Password provider, authorized domains, Firestore rules) is
-documented in [`docs/AUTH.md`](docs/AUTH.md). The auth pages are prerendered
-`noindex` and are excluded from `sitemap.xml`; `/account` is additionally
-disallowed in `public/robots.txt`.
-
 ### Admin panel & first-party analytics
 
 A private, Firebase-backed admin area sits on top of the same site (no separate
@@ -243,27 +192,24 @@ in [`docs/ADMIN_SETUP.md`](docs/ADMIN_SETUP.md).
 
 ## Design system
 
-The visual language is a friendly **Claymorphism** system for an academic
-product — chunky ink borders, 24px radii and hard offset shadows over a warm
-cream canvas, with coral, sky and green accents. It was redesigned to match the
-UI/UX Pro Max "Educational Platform" reference, with the palette and typography
-set from the project's token table. Key values:
+The visual language is a restrained academic system (warm parchment + amber/brown,
+Swiss-style grid and spacing), initially produced with the **UI/UX Pro Max**
+design-intelligence skill and persisted to
+`design-system/lecture-notes/MASTER.md`. Key values:
 
 | Decision | Value |
 | --- | --- |
-| **UI style** | Claymorphism — chunky ink borders, 16–24px radii, hard offset shadows, "block press" hover feedback |
-| **Palette** | primary (coral) `#FDBCB4`, secondary (sky) `#ADD8E6`, CTA/success `#22C55E`, heading/ink `#2D3748`, body `#64748B`, border `#E8E8ED`, canvas `#FFFFFF`, surface `#FFF8F6`, warning `#F59E0B`, error `#EF4444` |
-| **Typography** | Fredoka (headings) + DM Sans (body & UI) |
-| **Type ladder** | ~44–60px hero / 28–36px section / 18–24px card / 15–18px body / 12–14px labels |
+| **UI style** | Swiss Modernism — grid system, modular, rational spacing |
+| **Palette** | primary `#78716C`, secondary `#92400E`, accent `#D97706`, background `#FFFBEB`, foreground `#0F172A` |
+| **Typography** | Cormorant Garamond (headings) + Crimson Pro (body); Cinzel wordmark; Atkinson Hyperlegible for UI labels |
 | **Spacing** | 4 / 8 / 16 / 24 / 32 / 48 / 64 px scale |
-| **Radii** | 10 / 12 / 16 / 20 / 24 px (pills for chips and badges) |
-| **Shadows** | Hard offset ink shadows (`6px`/`4px`/`3px`) plus a soft inset for clay depth |
+| **Radii** | 6 / 8 / 12 / 16 px (buttons and controls use moderate radii, not pills) |
+| **Shadows** | 4-step depth scale |
 | **Motion** | 150–300 ms transitions, `prefers-reduced-motion` honoured |
 | **Icons** | Lucide (one consistent set) |
 
-Every token lives in `:root` (with a full `:root[data-theme="dark"]` override), so
-the whole visual language can be retuned from one place. All text/background pairs
-meet **WCAG AA** contrast (Lighthouse accessibility 1.0 on the public pages).
+Every token lives in `:root`, so the whole visual language can be retuned from one
+place. All text/background pairs exceed **WCAG AA** contrast.
 
 ---
 
@@ -289,13 +235,8 @@ src/
     LegalPage.jsx          # shared shell for the legal pages
     Legal*.jsx / modal infra # preserved auth/credits infrastructure
     ScrollToTop.jsx        # scroll-to-top on route change
-    AuthForm.jsx           # shared auth page shell + inputs (AuthPage, AuthInput…)
-    AuthNav.jsx            # header/sidebar auth controls + account menu
-    ProtectedRoute.jsx     # student sign-in gate (preserves ?next=)
     analytics/             # PageViewTracker, PdfClickTracker, ConsentBanner
     admin/                 # admin shell, auth context, guard, UI primitives
-  context/
-    AuthContext.jsx        # student auth state (status + profile) + useAuth()
   data/
     site.js                # labels + all original links (source of truth)
     resources.json         # generated inventory of every folder/file (821 files)
@@ -309,8 +250,6 @@ src/
     firebase.js            # env-driven client bootstrap; lazy SDK loaders
     analytics.js           # page-view / PDF click recording + consent
     adminAuth.js           # sign-in/out, admin claim check, persistence
-    userAuth.js            # student auth calls, validation, error map, safeNext
-    userProfile.js         # users/{uid} profile read/create/update
     analyticsQuery.js      # range query + pure aggregation (dashboard)
     useAnalyticsData.js    # React hook around the analytics query
     channels.js, social.js # social channel config + public rendering
@@ -322,10 +261,6 @@ src/
     SubjectPage.jsx        # "/subject/:group/:folderId"
     SearchPage.jsx         # "/search?q="
     QuestionsPage.jsx      # "/questions/:category"
-    SignIn.jsx             # "/signin"
-    SignUp.jsx             # "/signup"
-    ForgotPassword.jsx     # "/forgot-password"
-    Account.jsx            # "/account" (protected)
     PrivacyPolicy.jsx      # "/privacy-policy"
     TermsConditions.jsx    # "/terms-and-conditions"
     SiteMap.jsx            # "/sitemaps"
@@ -334,17 +269,14 @@ src/
   styles/
     tokens.css             # design tokens
     global.css             # reset, layout, components, responsive rules
-    auth.css               # student auth + account styling (site tokens)
     admin.css              # admin panel styling (site tokens)
   App.jsx                  # shell (sidebar + header + routed content)
   main.jsx
 scripts/
-  gen-seo.mjs              # prerendered route docs (public + admin) + sitemap.xml
-  create-admin.mjs         # create an Auth user and grant the `admin` claim
+  gen-seo.mjs              # prerendered route docs + sitemap.xml
   set-admin.mjs            # grant/revoke the `admin` custom claim
 tools/                     # data pipeline (crawl, reports, verification, favicon)
 docs/ADMIN_SETUP.md        # Firebase/Vercel admin & analytics setup guide
-docs/AUTH.md               # student account (Firebase Auth) setup guide
 design-system/             # UI/UX Pro Max generated MASTER.md
 firestore.rules            # deny-by-default security rules
 public/                    # favicon set + robots.txt (no local document mirror)
@@ -358,11 +290,9 @@ The reference site links to **public Google Drive folders**, never to individual
 files. To guarantee no content is lost, `tools/crawl-drive.mjs` enumerated every
 folder and every file inside it (see `RESOURCE_INVENTORY.md` / `.csv`).
 
-- **Top-level catalog entries:** 60 resource entries pointing to 59 unique Drive
-  folders (the BEFA folder is reused in two year groups)
+- **Top-level resources:** 59 subject / category folders (identical URLs)
 - **Nested sub-folders:** 121
-- **Indexed document entries:** 821 (621 PDFs + docx/pptx/txt/images/videos),
-  representing 803 unique Drive file IDs (~5.59 GB reported size)
+- **Individual documents:** 821 (621 PDFs + docx/pptx/txt/images/videos), ~5.59 GB
 
 Each document is exposed with its own **original Drive URL**:
 

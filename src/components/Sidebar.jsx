@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   Award,
@@ -17,7 +17,6 @@ import { CODE_LINKS, LINKS, SITE, YEARS } from "../data/site.js";
 import { useSidebar } from "./SidebarContext.jsx";
 import SidebarItem from "./SidebarItem.jsx";
 import SocialChannels from "./SocialChannels.jsx";
-import AuthNav from "./AuthNav.jsx";
 
 const SUBJECT_PATH = /^\/subject\/([^/]+)\/([^/]+)/;
 
@@ -34,74 +33,10 @@ export default function Sidebar() {
   const {
     collapsed,
     mobileOpen,
-    isDesktop,
     closeMobile,
     toggleCollapsed,
     expand,
   } = useSidebar();
-  const sidebarRef = useRef(null);
-  const closeRef = useRef(null);
-  const drawerRef = useRef(null);
-  const overlayRef = useRef(null);
-  const mobileDialogOpen = !isDesktop && mobileOpen;
-
-  useEffect(() => {
-    if (!mobileDialogOpen) return undefined;
-
-    const opener = document.activeElement;
-    const sidebar = sidebarRef.current;
-    closeRef.current?.focus();
-
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        closeMobile();
-        return;
-      }
-      if (event.key !== "Tab" || !sidebar) return;
-
-      const focusable = Array.from(
-        sidebar.querySelectorAll(
-          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        )
-      ).filter((element) => element.tabIndex >= 0 && element.getClientRects().length);
-      if (!focusable.length) {
-        event.preventDefault();
-        sidebar.focus();
-        return;
-      }
-
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (
-        event.shiftKey &&
-        (document.activeElement === first ||
-          !sidebar.contains(document.activeElement))
-      ) {
-        event.preventDefault();
-        last.focus();
-      } else if (
-        !event.shiftKey &&
-        (document.activeElement === last ||
-          !sidebar.contains(document.activeElement))
-      ) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-
-    const onFocusIn = (event) => {
-      if (sidebar && !sidebar.contains(event.target)) closeRef.current?.focus();
-    };
-
-    document.addEventListener("keydown", onKeyDown);
-    document.addEventListener("focusin", onFocusIn);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.removeEventListener("focusin", onFocusIn);
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
-    };
-  }, [mobileDialogOpen, closeMobile]);
 
   const subjectMatch = SUBJECT_PATH.exec(pathname);
   const activeFolderId = subjectMatch ? subjectMatch[2] : null;
@@ -154,7 +89,6 @@ export default function Sidebar() {
     <>
       {mobileOpen ? (
         <div
-          ref={overlayRef}
           className="sidebar-overlay"
           role="presentation"
           onClick={closeMobile}
@@ -162,15 +96,9 @@ export default function Sidebar() {
       ) : null}
 
       <aside
-        ref={sidebarRef}
         id="primary-sidebar"
-        className={`sidebar ${mobileOpen || collapsed ? "is-open" : ""} ${collapsed ? "is-collapsed" : ""}`}
+        className={"sidebar" + (collapsed ? " is-collapsed" : "")}
         aria-label="Main navigation"
-        aria-hidden={!isDesktop && !mobileOpen ? true : undefined}
-        aria-modal={mobileDialogOpen ? true : undefined}
-        role={mobileDialogOpen ? "dialog" : undefined}
-        tabIndex={mobileDialogOpen ? -1 : undefined}
-        inert={!isDesktop && !mobileOpen ? "" : undefined}
       >
         <div className="sidebar-brand">
           <Link className="sidebar-brand-inner" to="/" title={`${SITE.heading} · Home`}>
@@ -187,7 +115,6 @@ export default function Sidebar() {
             className="sidebar-close"
             aria-label="Close navigation"
             onClick={closeMobile}
-            ref={closeRef}
           >
             <X size={18} aria-hidden="true" />
           </button>
@@ -323,7 +250,6 @@ export default function Sidebar() {
         </nav>
 
         <div className="sidebar-foot">
-          <AuthNav variant="sidebar" />
           <p className="sb-attribution">
             <span className="sb-attribution-text">Developed by </span>
             <span className="sb-attribution-name">Jagadish</span>

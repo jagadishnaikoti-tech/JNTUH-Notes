@@ -7,17 +7,17 @@
 //
 // Preference resolution order:
 //   1. the value the user explicitly chose (localStorage)
-//   2. otherwise the site default, which is LIGHT (Eduleb-style canvas)
+//   2. otherwise the site default, which is DARK
 // ---------------------------------------------------------------------------
 
 export const THEME_KEY = "ln:theme";
 
 /** Applied when the visitor has not made an explicit choice yet. */
-export const DEFAULT_THEME = "light";
+export const DEFAULT_THEME = "dark";
 
 export const THEME_COLORS = {
-  light: "#ffffff",
-  dark: "#0e1124",
+  light: "#fffbeb",
+  dark: "#16120f",
 };
 
 /** The saved choice, or null when the user has never chosen. */
@@ -41,8 +41,7 @@ export function applyTheme(theme) {
   root.setAttribute("data-theme", theme);
   root.style.colorScheme = theme;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta)
-    meta.setAttribute("content", THEME_COLORS[theme] || THEME_COLORS[DEFAULT_THEME]);
+  if (meta) meta.setAttribute("content", THEME_COLORS[theme] || THEME_COLORS.light);
 }
 
 /** Persist the user's explicit choice. */
