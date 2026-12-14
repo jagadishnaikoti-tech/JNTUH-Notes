@@ -62,7 +62,7 @@ export const LINKS = {
   updatePdfs: "https://wa.link/0zayru",
   results: "https://jntuhresults.vercel.app/academicresult",
   authorProfile: "https://linktr.ee/faith_enhancer",
-  guaranteeQns: "https://jntuh-iq.vercel.app/",
+  guaranteeQns: "https://jntuhiq.com/",
   cseBot: "http://t.me/CSE_Helper_bot",
   r18: "https://drive.google.com/drive/folders/14BR8ItAGLYSSvvVkDiDMQH9HdM_M91od?usp=sharing",
   r22Syllabus:
