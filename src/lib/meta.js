@@ -47,6 +47,23 @@ export function describeRoute(pathname) {
       break;
   }
 
+  // Admin area (noindex). Keep labels aligned with real admin pages.
+  if (path === "/admin" || path.startsWith("/admin/")) {
+    const labels = {
+      "/admin": "Administration",
+      "/admin/login": "Admin Login",
+      "/admin/dashboard": "Dashboard",
+      "/admin/analytics": "Analytics",
+      "/admin/pdf-activity": "PDF Activity",
+      "/admin/channels": "Channels",
+    };
+    return {
+      kind: "admin",
+      path,
+      label: labels[path] || "Administration",
+    };
+  }
+
   const questionMatch = /^\/questions\/([^/]+)$/.exec(path);
   if (questionMatch) {
     const categoryId = questionMatch[1];

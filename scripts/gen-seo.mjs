@@ -83,6 +83,26 @@ function routeDescriptors() {
     { kind: "sitemaps", path: "/sitemaps" }
   );
 
+  // Public auth/account routes: real app routes that must resolve on direct URL
+  // access / refresh. They are noindex and excluded from the sitemap.
+  routes.push(
+    { kind: "signin", path: "/signin" },
+    { kind: "signup", path: "/signup" },
+    { kind: "forgot-password", path: "/forgot-password" },
+    { kind: "account", path: "/account" }
+  );
+
+  // Admin area routes: real app routes (lazy SPA) that must resolve on direct
+  // URL access / refresh. Noindex and excluded from the sitemap.
+  routes.push(
+    { kind: "admin", path: "/admin", label: "Administration" },
+    { kind: "admin", path: "/admin/login", label: "Admin Login" },
+    { kind: "admin", path: "/admin/dashboard", label: "Dashboard" },
+    { kind: "admin", path: "/admin/analytics", label: "Analytics" },
+    { kind: "admin", path: "/admin/pdf-activity", label: "PDF Activity" },
+    { kind: "admin", path: "/admin/channels", label: "Channels" }
+  );
+
   // De-duplicate by canonical path.
   const seen = new Set();
   return routes.filter((r) => {
@@ -174,10 +194,17 @@ function main() {
     written += 1;
   }
 
-  // The search UI is a utility page: it gets a noindex document above but is
-  // deliberately omitted from the sitemap.
+  // Utility/auth/admin pages are noindex and deliberately omitted from sitemap.
+  const SITEMAP_EXCLUDE_KINDS = new Set([
+    "search",
+    "signin",
+    "signup",
+    "forgot-password",
+    "account",
+    "admin",
+  ]);
   const urls = routes
-    .filter((r) => r.kind !== "search")
+    .filter((r) => !SITEMAP_EXCLUDE_KINDS.has(r.kind))
     .map((r) => canonicalUrl(r.path));
   const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -188,8 +215,15 @@ function main() {
   ].join("\n");
   writeFileSync(join(DIST, "sitemap.xml"), xml, "utf8");
 
+  // SPA fallback for unknown/non-prerendered URLs on static hosting. Vercel serves
+  // 404.html when no file matches; this keeps the React app shell so React Router
+  // can render its existing NotFound component. Noindex, no UI changes.
+  const notFoundSeo = seoFor({ kind: "notfound", path: "/404" });
+  const notFoundHtml = template.replace(SEO_MARKERS, seoBlock(notFoundSeo));
+  writeFileSync(join(DIST, "404.html"), notFoundHtml);
+
   console.log(
-    `gen-seo: wrote ${written} route documents and sitemap.xml (${urls.length} URLs).`
+    `gen-seo: wrote ${written} route documents, sitemap.xml (${urls.length} URLs), and 404.html fallback.`
   );
 }
 

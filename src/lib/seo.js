@@ -198,16 +198,19 @@ export function seoFor(desc) {
       title = "Sign In | JNTUH Notes";
       description =
         "Sign in to your JNTUH Notes account to access your account page and saved study preferences.";
+      robots = NOINDEX_ROBOTS;
       break;
     case "signup":
       title = "Create Account | JNTUH Notes";
       description =
         "Create a JNTUH Notes account to access your account page and saved study preferences.";
+      robots = NOINDEX_ROBOTS;
       break;
     case "forgot-password":
       title = "Reset Password | JNTUH Notes";
       description =
         "Reset your JNTUH Notes account password using your registered email address.";
+      robots = NOINDEX_ROBOTS;
       break;
     case "account":
       title = "My Account | JNTUH Notes";
@@ -225,6 +228,14 @@ export function seoFor(desc) {
       description =
         "The terms and conditions that apply to using the JNTUH Notes study-material website.";
       break;
+    case "admin": {
+      const label = desc.label || "Administration";
+      title = `${label} | JNTUH Notes Admin`;
+      description =
+        "JNTUH Notes administration area. This page is not part of the public website.";
+      robots = NOINDEX_ROBOTS;
+      break;
+    }
     default:
       title = "Page Not Found | JNTUH Notes";
       description =
@@ -320,6 +331,11 @@ export function buildCrumbs(desc) {
       return [
         home,
         { label: "Terms & Conditions", path: "/terms-and-conditions", current: true },
+      ];
+    case "admin":
+      return [
+        home,
+        { label: desc.label || "Administration", path: desc.path, current: true },
       ];
     default:
       return [home, { label: "Page not found", path: desc.path, current: true }];
