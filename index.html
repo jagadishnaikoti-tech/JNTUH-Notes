@@ -6,38 +6,12 @@
          This single document is the app shell for every route, and it is also
          the template for the prerendered route docs (see scripts/gen-seo.mjs),
          so the tag is present on every page. Do not add a second tag. -->
+    <meta name="analytics-consent-required" content="%VITE_REQUIRE_CONSENT%" />
     <script
       async
       src="https://www.googletagmanager.com/gtag/js?id=G-VQGHZND2J7"
     ></script>
-    <script>
-      // Consent Mode default. When VITE_REQUIRE_CONSENT=true, analytics storage
-      // stays "denied" until the visitor accepts the on-site banner, which calls
-      // gtag("consent","update") from src/lib/analytics.js.
-      (function () {
-        var requireConsent = "%VITE_REQUIRE_CONSENT%" === "true";
-        var stored = null;
-        try {
-          stored = window.localStorage.getItem("ln:analytics-consent");
-        } catch (e) {}
-        var granted = !requireConsent || stored === "granted";
-
-        window.dataLayer = window.dataLayer || [];
-        function gtag() {
-          dataLayer.push(arguments);
-        }
-        window.gtag = gtag;
-        gtag("js", new Date());
-        gtag("consent", "default", {
-          ad_storage: "denied",
-          ad_user_data: "denied",
-          ad_personalization: "denied",
-          analytics_storage: granted ? "granted" : "denied"
-        });
-
-        gtag("config", "G-VQGHZND2J7");
-      })();
-    </script>
+    <script src="/gtag-init.js"></script>
 
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -95,24 +69,7 @@
 
     <!-- Apply the saved theme before paint to avoid a flash of the wrong mode.
          The site default is light; the visitor's explicit choice wins. -->
-    <script>
-      (function () {
-        try {
-          var stored = localStorage.getItem("ln:theme");
-          var theme =
-            stored === "dark" || stored === "light" ? stored : "light";
-          var root = document.documentElement;
-          root.setAttribute("data-theme", theme);
-          root.style.colorScheme = theme;
-          var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta)
-            meta.setAttribute(
-              "content",
-              theme === "dark" ? "#1a1830" : "#525FE1"
-            );
-        } catch (e) {}
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
