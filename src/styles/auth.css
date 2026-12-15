@@ -1292,3 +1292,28 @@
   animation: authPulse 1.4s ease-in-out infinite;
 }
 
+
+:root[data-theme=""dark""] .auth-account {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #f3f4ff;
+}
+
+:root[data-theme=""dark""] .auth-account:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme=""dark""] .auth-account .auth-account-name {
+  color: #f3f4ff;
+}
+
+:root[data-theme=""dark""] .auth-nav-link {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #f3f4ff;
+}
+
+:root[data-theme=""dark""] .auth-nav-link:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #f3f4ff;
+}
