@@ -1293,27 +1293,59 @@
 }
 
 
-:root[data-theme=""dark""] .auth-account {
+:root[data-theme="dark"] .auth-account {
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.18);
   color: #f3f4ff;
 }
 
-:root[data-theme=""dark""] .auth-account:hover {
+:root[data-theme="dark"] .auth-account:hover {
   background: rgba(255, 255, 255, 0.14);
 }
 
-:root[data-theme=""dark""] .auth-account .auth-account-name {
+:root[data-theme="dark"] .auth-account .auth-account-name {
   color: #f3f4ff;
 }
 
-:root[data-theme=""dark""] .auth-nav-link {
+:root[data-theme="dark"] .auth-nav-link {
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.18);
   color: #f3f4ff;
 }
 
-:root[data-theme=""dark""] .auth-nav-link:hover {
+:root[data-theme="dark"] .auth-nav-link:hover {
   background: rgba(255, 255, 255, 0.14);
   color: #f3f4ff;
+}
+
+:root[data-theme="dark"] .auth-dropdown {
+  background: #1e214f;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme="dark"] .auth-dropdown-head {
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme="dark"] .auth-dropdown-id strong {
+  color: #f3f4ff;
+}
+
+:root[data-theme="dark"] .auth-dropdown-id span {
+  color: #c7c9e2;
+}
+
+:root[data-theme="dark"] .auth-dropdown-item {
+  color: #f3f4ff;
+}
+
+:root[data-theme="dark"] .auth-dropdown-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .auth-dropdown-item svg {
+  color: #c7c9e2;
 }
