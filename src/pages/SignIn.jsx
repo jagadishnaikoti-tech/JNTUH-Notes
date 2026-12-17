@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useEffect, useState } from "react";
 import {
   Link,
   Navigate,
@@ -12,6 +12,8 @@ import {
   AuthMessage,
   AuthPage,
   AuthSubmit,
+  GoogleButton,
+  AuthDivider,
 } from "../components/AuthForm.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import {
@@ -21,7 +23,15 @@ import {
 } from "../lib/userAuth.js";
 
 export default function SignIn() {
-  const { status, isAuthenticated, configured, signIn } = useAuth();
+  const {
+    status,
+    isAuthenticated,
+    configured,
+    signIn,
+    signInWithGoogle,
+    pendingGoogleLink,
+    clearPendingGoogleLink,
+  } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -31,15 +41,22 @@ export default function SignIn() {
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
+
+  useEffect(() => {
+    if (pendingGoogleLink?.email) {
+      setEmail((prev) => prev || pendingGoogleLink.email);
+    }
+  }, [pendingGoogleLink]);
 
   // Already signed in (including after a reload with a saved session).
   if (isAuthenticated) return <Navigate to={next} replace />;
 
   async function onSubmit(event) {
     event.preventDefault();
-    if (submitting) return;
+    if (submitting || googleSubmitting) return;
 
     const errors = {};
     if (!isValidEmail(email)) errors.email = "Enter a valid email address.";
@@ -50,12 +67,40 @@ export default function SignIn() {
 
     setSubmitting(true);
     try {
-      await signIn({ email, password, remember });
+      const result = await signIn({ email, password, remember });
+      if (pendingGoogleLink && !result?.linkedGoogle) {
+        // Password sign-in succeeded but did not match the pending Google link.
+        clearPendingGoogleLink();
+      }
       navigate(next, { replace: true });
     } catch (err) {
-      setError(authErrorMessage(err));
+      // Link failures are part of the Google flow; ordinary sign-in failures
+      // keep the original password-specific wording.
+      setError(authErrorMessage(err, pendingGoogleLink ? "google" : "password"));
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function onGoogleSignIn() {
+    if (submitting || googleSubmitting) return;
+    setError("");
+    setGoogleSubmitting(true);
+    try {
+      const result = await signInWithGoogle({ next });
+      if (result?.redirected) return; // Browser will navigate away.
+      if (result?.user) navigate(next, { replace: true });
+    } catch (err) {
+      // For link-required, context stores pending state and we show guidance.
+      if (err?.code === "auth/account-exists-with-different-credential") {
+        setError(
+          "An account already exists for this email. Sign in with your password below to securely link Google sign-in to your existing account."
+        );
+      } else {
+        setError(authErrorMessage(err, "google"));
+      }
+    } finally {
+      setGoogleSubmitting(false);
     }
   }
 
@@ -88,60 +133,78 @@ export default function SignIn() {
           its authentication service.
         </AuthMessage>
       ) : (
-        <form className="auth-form" onSubmit={onSubmit} noValidate>
+        <>
           {error ? <AuthMessage>{error}</AuthMessage> : null}
+          {pendingGoogleLink?.email ? (
+            <AuthMessage tone="info">
+              Google sign-in is ready to link to{" "}
+              <strong>{pendingGoogleLink.email}</strong>. Sign in with your password
+              once to confirm it’s your account.
+            </AuthMessage>
+          ) : null}
 
-          <AuthInput
-            id="signin-email"
-            label="Email"
-            icon={Mail}
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="username"
-            placeholder="you@example.com"
-            error={fieldErrors.email}
-            disabled={submitting}
-            required
+          <GoogleButton
+            onClick={onGoogleSignIn}
+            loading={googleSubmitting}
+            disabled={submitting || googleSubmitting}
           />
 
-          <AuthInput
-            id="signin-password"
-            label="Password"
-            icon={KeyRound}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
-            placeholder="Your password"
-            error={fieldErrors.password}
-            disabled={submitting}
-            reveal
-            required
-          />
+          <AuthDivider label="OR" />
 
-          <div className="auth-form-row">
-            <label className="auth-check">
-              <input
-                type="checkbox"
-                checked={remember}
-                onChange={(e) => setRemember(e.target.checked)}
-                disabled={submitting}
-              />
-              <span>Keep me signed in</span>
-            </label>
-            <Link className="auth-inline-link" to="/forgot-password">
-              Forgot password?
-            </Link>
-          </div>
+          <form className="auth-form" onSubmit={onSubmit} noValidate>
+            <AuthInput
+              id="signin-email"
+              label="Email"
+              icon={Mail}
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="username"
+              placeholder="you@example.com"
+              error={fieldErrors.email}
+              disabled={submitting || googleSubmitting}
+              required
+            />
 
-          <AuthSubmit
-            submitting={submitting}
-            loadingChildren="Signing in…"
-            icon={LogIn}
-          >
-            Sign in
-          </AuthSubmit>
-        </form>
+            <AuthInput
+              id="signin-password"
+              label="Password"
+              icon={KeyRound}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              placeholder="Your password"
+              error={fieldErrors.password}
+              disabled={submitting || googleSubmitting}
+              reveal
+              required
+            />
+
+            <div className="auth-form-row">
+              <label className="auth-check">
+                <input
+                  type="checkbox"
+                  checked={remember}
+                  onChange={(e) => setRemember(e.target.checked)}
+                  disabled={submitting || googleSubmitting}
+                />
+                <span>Keep me signed in</span>
+              </label>
+              <Link className="auth-inline-link" to="/forgot-password">
+                Forgot password?
+              </Link>
+            </div>
+
+            <AuthSubmit
+              submitting={submitting}
+              loadingChildren="Signing in…"
+              icon={LogIn}
+              disabled={googleSubmitting}
+            >
+              {pendingGoogleLink ? "Sign in and link Google" : "Sign in"}
+            </AuthSubmit>
+          </form>
+        </>
       )}
 
       <p className="auth-alt">

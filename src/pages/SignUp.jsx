@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import {
   Link,
   Navigate,
@@ -11,6 +11,8 @@ import {
   AuthMessage,
   AuthPage,
   AuthSubmit,
+  GoogleButton,
+  AuthDivider,
 } from "../components/AuthForm.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import {
@@ -25,7 +27,7 @@ import {
 const STRENGTH_STEPS = 4;
 
 export default function SignUp() {
-  const { status, isAuthenticated, configured, signUp } = useAuth();
+  const { status, isAuthenticated, configured, signUp, signInWithGoogle } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = safeNext(params.get("next"), "/account");
@@ -35,6 +37,7 @@ export default function SignUp() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
 
@@ -77,7 +80,7 @@ export default function SignUp() {
 
   async function onSubmit(event) {
     event.preventDefault();
-    if (submitting) return;
+    if (submitting || googleSubmitting) return;
 
     const { errors, cleanName, cleanEmail } = validate();
     setFieldErrors(errors);
@@ -95,6 +98,27 @@ export default function SignUp() {
     }
   }
 
+  async function onGoogleSignIn() {
+    if (submitting || googleSubmitting) return;
+    setError("");
+    setGoogleSubmitting(true);
+    try {
+      const result = await signInWithGoogle({ next });
+      if (result?.redirected) return;
+      if (result?.user) navigate(next, { replace: true });
+    } catch (err) {
+      if (err?.code === "auth/account-exists-with-different-credential") {
+        // Pending credential is stored in context (memory only). User must
+        // confirm ownership by signing in with existing password.
+        navigate(`/signin?next=${encodeURIComponent(next)}`, { replace: false });
+      } else {
+        setError(authErrorMessage(err, "google"));
+      }
+    } finally {
+      setGoogleSubmitting(false);
+    }
+  }
+
   return (
     <AuthPage
       title="Create your account"
@@ -106,97 +130,108 @@ export default function SignUp() {
           connected to its authentication service.
         </AuthMessage>
       ) : (
-        <form className="auth-form" onSubmit={onSubmit} noValidate>
+        <>
           {error ? <AuthMessage>{error}</AuthMessage> : null}
 
-          <AuthInput
-            id="signup-name"
-            label="Full name"
-            icon={User}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            autoComplete="name"
-            placeholder="Your name"
-            error={fieldErrors.name}
-            disabled={submitting}
-            required
+          <GoogleButton
+            onClick={onGoogleSignIn}
+            loading={googleSubmitting}
+            disabled={submitting || googleSubmitting}
           />
 
-          <AuthInput
-            id="signup-email"
-            label="Email"
-            icon={Mail}
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="email"
-            placeholder="you@example.com"
-            error={fieldErrors.email}
-            disabled={submitting}
-            required
-          />
+          <AuthDivider label="OR" />
 
-          <div>
+          <form className="auth-form" onSubmit={onSubmit} noValidate>
             <AuthInput
-              id="signup-password"
-              label="Password"
-              icon={KeyRound}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              id="signup-name"
+              label="Full name"
+              icon={User}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              autoComplete="name"
+              placeholder="Your name"
+              error={fieldErrors.name}
+              disabled={submitting || googleSubmitting}
+              required
+            />
+
+            <AuthInput
+              id="signup-email"
+              label="Email"
+              icon={Mail}
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              placeholder="you@example.com"
+              error={fieldErrors.email}
+              disabled={submitting || googleSubmitting}
+              required
+            />
+
+            <div>
+              <AuthInput
+                id="signup-password"
+                label="Password"
+                icon={KeyRound}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="new-password"
+                placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
+                hint={`Use at least ${MIN_PASSWORD_LENGTH} characters. A mix of upper case, lower case, numbers and symbols is stronger.`}
+                error={fieldErrors.password}
+                disabled={submitting || googleSubmitting}
+                reveal
+                required
+              />
+              {password ? (
+                <div className="auth-strength" aria-hidden="true">
+                  <span className="auth-strength-bars">
+                    {Array.from({ length: STRENGTH_STEPS }).map((_, i) => (
+                      <span
+                        key={i}
+                        className={
+                          "auth-strength-bar" +
+                          (i < strength.score ? ` is-on level-${strength.score}` : "")
+                        }
+                      />
+                    ))}
+                  </span>
+                  <span className="auth-strength-label">{strength.label}</span>
+                </div>
+              ) : null}
+            </div>
+
+            <AuthInput
+              id="signup-confirm"
+              label="Confirm password"
+              icon={ShieldCheck}
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
               autoComplete="new-password"
-              placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
-              hint={`Use at least ${MIN_PASSWORD_LENGTH} characters. A mix of upper case, lower case, numbers and symbols is stronger.`}
-              error={fieldErrors.password}
-              disabled={submitting}
+              placeholder="Re-enter your password"
+              error={fieldErrors.confirm}
+              disabled={submitting || googleSubmitting}
               reveal
               required
             />
-            {password ? (
-              <div className="auth-strength" aria-hidden="true">
-                <span className="auth-strength-bars">
-                  {Array.from({ length: STRENGTH_STEPS }).map((_, i) => (
-                    <span
-                      key={i}
-                      className={
-                        "auth-strength-bar" +
-                        (i < strength.score ? ` is-on level-${strength.score}` : "")
-                      }
-                    />
-                  ))}
-                </span>
-                <span className="auth-strength-label">{strength.label}</span>
-              </div>
-            ) : null}
-          </div>
 
-          <AuthInput
-            id="signup-confirm"
-            label="Confirm password"
-            icon={ShieldCheck}
-            value={confirm}
-            onChange={(e) => setConfirm(e.target.value)}
-            autoComplete="new-password"
-            placeholder="Re-enter your password"
-            error={fieldErrors.confirm}
-            disabled={submitting}
-            reveal
-            required
-          />
+            <p className="auth-terms">
+              By creating an account you agree to our{" "}
+              <Link to="/terms-and-conditions">Terms &amp; Conditions</Link> and{" "}
+              <Link to="/privacy-policy">Privacy Policy</Link>.
+            </p>
 
-          <p className="auth-terms">
-            By creating an account you agree to our{" "}
-            <Link to="/terms-and-conditions">Terms &amp; Conditions</Link> and{" "}
-            <Link to="/privacy-policy">Privacy Policy</Link>.
-          </p>
-
-          <AuthSubmit
-            submitting={submitting}
-            loadingChildren="Creating account…"
-            icon={UserPlus}
-          >
-            Create account
-          </AuthSubmit>
-        </form>
+            <AuthSubmit
+              submitting={submitting}
+              loadingChildren="Creating account…"
+              icon={UserPlus}
+              disabled={googleSubmitting}
+            >
+              Create account
+            </AuthSubmit>
+          </form>
+        </>
       )}
 
       <p className="auth-alt">

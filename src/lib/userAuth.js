@@ -1,9 +1,9 @@
-// ---------------------------------------------------------------------------
+﻿// ---------------------------------------------------------------------------
 // Student (public) authentication.
 //
-// Identity comes from Firebase Authentication (email + password). This module
-// is the single place that talks to Firebase Auth for the public website, so
-// page components never repeat SDK logic.
+// Identity comes from Firebase Authentication (email + password or Google).
+// This module is the single place that talks to Firebase Auth for the public
+// website, so page components never repeat SDK logic.
 //
 // Security notes
 //   * No passwords are ever written to Firestore or local storage - Firebase
@@ -12,6 +12,8 @@
 //     custom claim (`admin: true`) set only by the Admin SDK (scripts/set-admin.mjs).
 //   * Sign-in errors are deliberately vague ("Incorrect email or password") so
 //     the form cannot be used to enumerate which emails have accounts.
+//   * A pending Google credential is kept in memory only. Linking requires the
+//     user to sign in with their existing password first, preserving the UID.
 //
 // The Firebase SDK is imported dynamically (see lib/firebase.js), and every
 // call degrades gracefully when Firebase is not configured.
@@ -52,6 +54,8 @@ export function passwordStrength(value) {
 }
 
 // Friendly, non-enumerating messages for the errors Firebase can return here.
+// Firebase reuses codes such as operation-not-allowed across providers, so
+// Google-specific text lives in a separate map and is selected explicitly.
 const AUTH_ERROR_MESSAGES = {
   "auth/unconfigured":
     "Sign-in is not available right now. Please try again later.",
@@ -80,13 +84,55 @@ const AUTH_ERROR_MESSAGES = {
     "This site's address is not authorised for email links in Firebase.",
   "auth/unauthorized-domain":
     "This domain is not authorised for sign-in in Firebase.",
+  "auth/account-exists-with-different-credential":
+    "An account already exists for this email. Sign in with your password to continue.",
   "auth/expired-action-code": "That link has expired. Request a new email.",
   "auth/invalid-action-code": "That link is invalid. Request a new email.",
   "auth/internal-error": "Something went wrong. Please try again.",
 };
 
-export function authErrorMessage(err) {
-  return AUTH_ERROR_MESSAGES[err?.code] || "Something went wrong. Please try again.";
+const GOOGLE_AUTH_ERROR_MESSAGES = {
+  "auth/operation-not-allowed":
+    "Google sign-in is not available for this site right now.",
+  "auth/unauthorized-domain":
+    "Google sign-in is not available on this site address right now.",
+  "auth/popup-closed-by-user": "Google sign-in was cancelled before it completed.",
+  "auth/cancelled-popup-request": "Google sign-in was cancelled before it completed.",
+  "auth/popup-blocked":
+    "The Google sign-in popup was blocked by your browser. Please allow popups or try again.",
+  "auth/account-exists-with-different-credential":
+    "An account already exists for this email. Sign in with your password to continue.",
+  "auth/credential-already-in-use":
+    "This Google account is already linked to a different account.",
+  "auth/requires-recent-login":
+    "Please sign in again and retry linking Google sign-in.",
+};
+
+const DEFAULT_AUTH_ERROR = "Something went wrong. Please try again.";
+
+/**
+ * @param {Error} err Firebase Auth error (or a locally created auth error).
+ * @param {"password"|"google"} context Operation that produced the error.
+ */
+export function authErrorMessage(err, context = "password") {
+  const code = err?.code || "";
+  if (context === "google" && GOOGLE_AUTH_ERROR_MESSAGES[code]) {
+    return GOOGLE_AUTH_ERROR_MESSAGES[code];
+  }
+  return AUTH_ERROR_MESSAGES[code] || DEFAULT_AUTH_ERROR;
+}
+
+/** Result returned to the UI when a Google sign-in needs password confirmation
+ *  before linking to an existing email/password account. The pending credential
+ *  is kept in memory only (never stored in localStorage/Firestore). */
+export class GoogleLinkRequiredError extends Error {
+  constructor({ email, credential }) {
+    super(AUTH_ERROR_MESSAGES["auth/account-exists-with-different-credential"]);
+    this.name = "GoogleLinkRequiredError";
+    this.code = "auth/account-exists-with-different-credential";
+    this.email = String(email || "");
+    this.credential = credential || null;
+  }
 }
 
 async function getAuthInstance() {
@@ -106,15 +152,8 @@ async function getAuthInstance() {
  * automatically, so the caller can navigate straight to the account page.
  */
 export async function signUpStudent({ name, email, password }) {
-  const app = await getFirebaseApp();
-  if (!app) {
-    const err = new Error("unconfigured");
-    err.code = "auth/unconfigured";
-    throw err;
-  }
-  const { getAuth, createUserWithEmailAndPassword, updateProfile, sendEmailVerification } =
-    await loadAuth();
-  const auth = getAuth(app);
+  const { auth, mod } = await getAuthInstance();
+  const { createUserWithEmailAndPassword, updateProfile, sendEmailVerification } = mod;
 
   const cleanName = String(name || "").trim().slice(0, MAX_NAME_LENGTH);
   const cleanEmail = String(email || "").trim();
@@ -153,20 +192,13 @@ export async function signUpStudent({ name, email, password }) {
  * local persistence survives browser restarts; session persistence does not.
  */
 export async function signInStudent({ email, password, remember = true }) {
-  const app = await getFirebaseApp();
-  if (!app) {
-    const err = new Error("unconfigured");
-    err.code = "auth/unconfigured";
-    throw err;
-  }
+  const { auth, mod } = await getAuthInstance();
   const {
-    getAuth,
     setPersistence,
     browserLocalPersistence,
     browserSessionPersistence,
     signInWithEmailAndPassword,
-  } = await loadAuth();
-  const auth = getAuth(app);
+  } = mod;
 
   await setPersistence(
     auth,
@@ -193,15 +225,9 @@ export async function signOutStudent() {
  * emails.
  */
 export async function sendPasswordReset(email) {
-  const app = await getFirebaseApp();
-  if (!app) {
-    const err = new Error("unconfigured");
-    err.code = "auth/unconfigured";
-    throw err;
-  }
-  const { getAuth, sendPasswordResetEmail } = await loadAuth();
+  const { auth, mod } = await getAuthInstance();
   try {
-    await sendPasswordResetEmail(getAuth(app), String(email || "").trim());
+    await mod.sendPasswordResetEmail(auth, String(email || "").trim());
   } catch (err) {
     if (err?.code === "auth/user-not-found") return;
     throw err;
@@ -268,10 +294,131 @@ export function observeStudentAuth(callback) {
  * paths are accepted, which prevents open-redirect abuse via ?next=.
  */
 export function safeNext(value, fallback = "/") {
-  if (typeof value !== "string") return fallback;
-  const next = value.trim();
-  if (!next.startsWith("/")) return fallback;
-  if (next.startsWith("//")) return fallback;
-  if (next.includes("\\")) return fallback;
-  return next;
+  const raw = typeof value === "string" ? value.trim() : "";
+  if (!raw) return fallback;
+  // Reject protocol-relative URLs and anything that is not a plain path.
+  if (!raw.startsWith("/") || raw.startsWith("//")) return fallback;
+  // Reject backslashes (some browsers normalise them into //host).
+  if (raw.includes("\\")) return fallback;
+  // Reject control characters.
+  if (/[\u0000-\u001f]/.test(raw)) return fallback;
+  try {
+    const url = new URL(raw, "https://jntuhnotes.local");
+    if (url.origin !== "https://jntuhnotes.local") return fallback;
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return fallback;
+  }
+}
+
+const GOOGLE_REDIRECT_NEXT_KEY = "jntuh_google_redirect_next";
+
+function googleProvider({ GoogleAuthProvider }) {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  return provider;
+}
+
+function storeGoogleRedirectNext(next) {
+  try {
+    sessionStorage.setItem(GOOGLE_REDIRECT_NEXT_KEY, safeNext(next, "/account"));
+  } catch {
+    // sessionStorage may be unavailable; redirect can still complete.
+  }
+}
+
+export function consumeGoogleRedirectNext() {
+  try {
+    const value = sessionStorage.getItem(GOOGLE_REDIRECT_NEXT_KEY);
+    sessionStorage.removeItem(GOOGLE_REDIRECT_NEXT_KEY);
+    return safeNext(value, "/account");
+  } catch {
+    return "/account";
+  }
+}
+
+/**
+ * Sign in (or create account) with Google via popup.
+ * - New Google user: Firebase Auth creates the account automatically.
+ * - Returning Google user: signs into the existing Firebase Auth account.
+ * - Existing email/password account with same email: throws GoogleLinkRequiredError
+ *   containing the pending Google credential (memory only). The UI must ask the
+ *   user to sign in with their existing password, then call linkGoogleCredential().
+ */
+export async function signInWithGoogle({ next } = {}) {
+  const { auth, mod } = await getAuthInstance();
+  const { GoogleAuthProvider, signInWithPopup, signInWithRedirect } = mod;
+  const provider = googleProvider({ GoogleAuthProvider });
+
+  try {
+    const result = await signInWithPopup(auth, provider);
+    const user = result?.user;
+    // Best-effort profile bootstrap. Never overwrites existing profile fields.
+    try {
+      await ensureUserProfile(user, { displayName: user?.displayName || "" });
+    } catch (err) {
+      console.warn("[auth] google profile document not created:", err?.code || err);
+    }
+    return { user, linked: false };
+  } catch (err) {
+    // Safe linking flow: do NOT merge automatically. Keep credential in memory
+    // so the user can confirm ownership by signing in with their password first.
+    if (err?.code === "auth/account-exists-with-different-credential") {
+      const credential = GoogleAuthProvider.credentialFromError(err);
+      const email = err?.customData?.email || "";
+      if (credential && email) {
+        throw new GoogleLinkRequiredError({ email, credential });
+      }
+    }
+    // Popup blocked/unsupported on some mobile browsers: fall back to redirect.
+    if (
+      err?.code === "auth/popup-blocked" ||
+      err?.code === "auth/operation-not-supported-in-this-environment"
+    ) {
+      storeGoogleRedirectNext(next);
+      await signInWithRedirect(auth, provider);
+      return { user: null, redirected: true };
+    }
+    throw err;
+  }
+}
+
+/**
+ * Complete a pending Google link after the user has signed into their existing
+ * password account. This preserves the original Firebase UID and never trusts
+ * email matching alone.
+ */
+export async function linkGoogleCredential(user, pendingCredential) {
+  if (!user) throw new Error("No signed-in user.");
+  if (!pendingCredential) throw new Error("No Google sign-in was pending.");
+  const { mod } = await getAuthInstance();
+  const result = await mod.linkWithCredential(user, pendingCredential);
+  // Best-effort profile sync; ensureUserProfile does not overwrite existing data.
+  try {
+    await ensureUserProfile(result?.user || user, {
+      displayName: result?.user?.displayName || user?.displayName || "",
+    });
+  } catch (err) {
+    console.warn("[auth] profile sync after google link skipped:", err?.code || err);
+  }
+  return result?.user || user;
+}
+
+/**
+ * Resolve a completed redirect-based Google sign-in (fallback for blocked popups).
+ * Returns the signed-in user, or null when there was no redirect result.
+ */
+export async function resolveGoogleRedirect() {
+  if (!isFirebaseConfigured) return null;
+  const { auth, mod } = await getAuthInstance();
+  const result = await mod.getRedirectResult(auth);
+  const user = result?.user || null;
+  if (user) {
+    try {
+      await ensureUserProfile(user, { displayName: user?.displayName || "" });
+    } catch (err) {
+      console.warn("[auth] google redirect profile sync skipped:", err?.code || err);
+    }
+  }
+  return user;
 }
