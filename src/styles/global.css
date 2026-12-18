@@ -745,14 +745,106 @@ select:-webkit-autofill {
 .sitemap-caret { transition: transform var(--motion-fast); }
 .sitemap-group.is-open .sitemap-caret { transform: rotate(180deg); }
 
-/* -------------------------------------------------------------- Viewer */
-.viewer { background: var(--color-card); border: 1px solid var(--color-border); border-radius: 16px; overflow: hidden; box-shadow: 0 8px 24px rgba(11,16,74,0.06); }
-.viewer-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--color-border); background: var(--color-muted); flex-wrap: wrap; }
-.viewer-title { margin: 0; font-size: 18px; min-width: 0; word-break: break-word; color: var(--color-foreground); }
-.viewer-tools { display: flex; gap: 10px; flex-wrap: wrap; }
-.viewer-wrap { background: var(--ed-soft-2); }
-.viewer-frame { width: 100%; height: min(78vh, 900px); border: none; display: block; background: var(--color-card); }
+/* -------------------------------------------------------------- Viewer (modal) */
+.viewer-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: color-mix(in srgb, var(--ed-navy) 48%, transparent);
+  backdrop-filter: blur(2px);
+  overscroll-behavior: contain;
+}
+.viewer {
+  width: min(1100px, 100%);
+  height: min(92vh, 960px);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow-xl);
+}
+.viewer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-muted);
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.viewer-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  min-width: 0;
+  flex: 1 1 12rem;
+  word-break: break-word;
+  color: var(--color-foreground);
+}
+.viewer-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.viewer-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  background: var(--color-card);
+  overflow: hidden;
+}
+.viewer-frame {
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+  border: none;
+  display: block;
+  background: var(--color-card);
+}
+.viewer-frame.is-loading { opacity: 0; pointer-events: none; }
+.viewer-status {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  color: var(--ed-body);
+  background: var(--color-card);
+}
+.viewer-status-error { color: var(--color-foreground); }
+.viewer-status a { color: var(--ed-primary); }
+.viewer-spin { animation: viewer-spin 0.8s linear infinite; color: var(--ed-primary); }
+@keyframes viewer-spin { to { transform: rotate(360deg); } }
 .viewer-fallback { padding: 24px; }
+
+@media (max-width: 900px) {
+  .viewer-wrap { padding: 12px; }
+  .viewer { width: 100%; height: min(94vh, 100%); max-height: 94vh; border-radius: 12px; }
+  .viewer-head { padding: 12px 14px; }
+  .viewer-title { font-size: 15px; }
+}
+
+@media (max-width: 640px) {
+  .viewer-wrap { padding: 0; align-items: stretch; }
+  .viewer {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+  .viewer-tools { width: 100%; justify-content: flex-end; }
+  .viewer-frame { min-height: 0; }
+}
 
 /* --------------------------------------------------------------- Modal */
 .modal-backdrop { position: fixed; inset: 0; background: rgba(11,16,74,0.45); display: grid; place-items: center; padding: 20px; z-index: var(--z-modal); }
@@ -1151,7 +1243,8 @@ select:-webkit-autofill {
 :root[data-theme="dark"] .result-kind,
 :root[data-theme="dark"] .doc-badge,
 :root[data-theme="dark"] .sitemap-count { background: #252a63; color: #d4d7ea; }
-:root[data-theme="dark"] .viewer-wrap { background: #10133d; }
+:root[data-theme="dark"] .viewer-wrap { background: rgba(5, 7, 24, 0.72); }
+:root[data-theme="dark"] .viewer-status { background: #191d4f; color: #d4d7ea; }
 :root[data-theme="dark"] .crumb,
 :root[data-theme="dark"] .crumb-sep { color: #c7cbe3; }
 :root[data-theme="dark"] .crumb.is-current { color: #fff; }
