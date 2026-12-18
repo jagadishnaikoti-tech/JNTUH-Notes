@@ -12,7 +12,7 @@
     if (meta)
       meta.setAttribute(
         "content",
-        theme === "dark" ? "#1a1830" : "#525FE1"
+        theme === "dark" ? "#121542" : "#525FE1"
       );
   } catch (e) {}
 })();

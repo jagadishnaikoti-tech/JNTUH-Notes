@@ -454,7 +454,7 @@ export default function AdminIngest() {
   return (
     <div className="admin-stack">
       {previewItem ? (
-        <div className="admin-modal-backdrop" role="dialog" aria-modal="true" aria-label="Notice preview" style={{position:'fixed',inset:0,background:'rgba(0,0,0,.45)',display:'flex',alignItems:'center',justifyContent:'center',padding:'16px',zIndex:1000}} onClick={(e)=>{ if(e.target===e.currentTarget) setPreviewItem(null); }}>
+        <div className="admin-modal-backdrop" role="dialog" aria-modal="true" aria-label="Notice preview" onClick={(e)=>{ if(e.target===e.currentTarget) setPreviewItem(null); }}>
           <div className="admin-panel" style={{maxWidth:'760px',width:'100%',maxHeight:'90vh',overflow:'auto'}}>
             <div className="admin-panel-head">
               <div>

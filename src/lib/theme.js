@@ -17,7 +17,7 @@ export const DEFAULT_THEME = "light";
 
 export const THEME_COLORS = {
   light: "#525FE1",
-  dark: "#1a1830",
+  dark: "#121542",
 };
 
 /** The saved choice, or null when the user has never chosen. */

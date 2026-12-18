@@ -78,7 +78,8 @@ function AdminFallback() {
         display: "grid",
         placeItems: "center",
         fontFamily: "system-ui, sans-serif",
-        color: "#78716c",
+        background: "var(--color-background)",
+        color: "var(--color-muted-foreground)",
       }}
     >
       Loading administration…

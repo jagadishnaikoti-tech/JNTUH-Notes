@@ -1117,15 +1117,15 @@
 }
 
 .auth-message-error {
-  border-color: #f2c2bf;
-  background: #fdeeed;
-  color: #b42318;
+  border-color: color-mix(in srgb, var(--clay-error) 35%, var(--ed-line));
+  background: var(--clay-error-soft);
+  color: var(--clay-error-ink);
 }
 
 .auth-message-success {
-  border-color: #b9e3c6;
-  background: #edf9f1;
-  color: #1b7a43;
+  border-color: color-mix(in srgb, var(--clay-success-ink) 28%, var(--ed-line));
+  background: var(--clay-success-soft);
+  color: var(--clay-success-ink);
 }
 
 .auth-message-info {
@@ -1147,7 +1147,7 @@
 
 .auth-strength-bar.is-on.level-1,
 .auth-strength-bar.is-on.level-2 {
-  background: #e0a800;
+  background: var(--clay-warning);
 }
 
 .auth-strength-bar.level-3 {
@@ -1155,7 +1155,7 @@
 }
 
 .auth-strength-bar.level-4 {
-  background: #1b7a43;
+  background: var(--color-success);
 }
 
 .auth-strength-label {
@@ -1256,15 +1256,15 @@
 }
 
 .auth-pill-ok {
-  border-color: #b9e3c6;
-  background: #edf9f1;
-  color: #1b7a43;
+  border-color: color-mix(in srgb, var(--clay-success-ink) 28%, var(--ed-line));
+  background: var(--clay-success-soft);
+  color: var(--clay-success-ink);
 }
 
 .auth-pill-warn {
-  border-color: #f0dcae;
-  background: #fdf6e7;
-  color: #8a6100;
+  border-color: var(--color-warning-border);
+  background: var(--clay-warning-soft);
+  color: var(--clay-warning-ink);
 }
 
 .auth-subcard {
@@ -1350,7 +1350,7 @@
   color: #c7c9e2;
 }
 
-/* Google sign-in */
+/* Google sign-in — token-driven so both themes stay readable */
 .auth-google-btn {
   width: 100%;
   min-height: 48px;
@@ -1358,10 +1358,10 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  border: 1px solid #d7dbea;
+  border: 1px solid var(--color-border-strong);
   border-radius: 12px;
-  background: #ffffff;
-  color: #1f2937;
+  background: var(--color-card);
+  color: var(--color-foreground);
   font: inherit;
   font-size: 15px;
   font-weight: 600;
@@ -1369,12 +1369,12 @@
   transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 .auth-google-btn:hover:not(:disabled) {
-  background: #f8fafc;
-  border-color: #bfc6da;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  background: var(--color-muted);
+  border-color: var(--ed-primary);
+  box-shadow: var(--shadow-sm);
 }
 .auth-google-btn:focus-visible {
-  outline: 2px solid #4f46e5;
+  outline: 2px solid var(--ed-primary);
   outline-offset: 2px;
 }
 .auth-google-btn:disabled {
@@ -1386,7 +1386,7 @@
   align-items: center;
   gap: 12px;
   margin: 18px 0;
-  color: #6b7280;
+  color: var(--ed-muted);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -1396,7 +1396,7 @@
   content: "";
   flex: 1 1 0;
   height: 1px;
-  background: #dde2ee;
+  background: var(--color-border);
 }
 .auth-divider span { flex: 0 0 auto; }
 .auth-link-btn {
@@ -1411,3 +1411,26 @@
 @media (max-width: 480px) {
   .auth-google-btn { min-height: 46px; font-size: 14px; }
 }
+
+/* Auth dark polish — inputs & cards already use clay/ed tokens; keep focus/error clarity */
+:root[data-theme="dark"] .auth-field.has-error .auth-input {
+  border-color: var(--clay-error);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--clay-error) 16%, transparent);
+}
+:root[data-theme="dark"] .auth-error { color: var(--clay-error-ink); }
+:root[data-theme="dark"] .auth-card {
+  box-shadow: 0 30px 70px -40px rgba(0,0,0,0.5), 0 2px 8px rgba(0,0,0,0.2);
+}
+:root[data-theme="dark"] .auth-input {
+  background: var(--ed-soft);
+  color: var(--ed-ink);
+  border-color: var(--ed-line);
+}
+:root[data-theme="dark"] .auth-input::placeholder { color: var(--ed-muted); }
+:root[data-theme="dark"] .auth-input:disabled {
+  background: var(--ed-soft-2);
+  color: var(--ed-muted);
+}
+:root[data-theme="dark"] .auth-check { color: var(--ed-body); }
+:root[data-theme="dark"] .auth-nav-link { color: var(--ed-ink); }
+:root[data-theme="dark"] .auth-nav-cta { color: #fff; }
