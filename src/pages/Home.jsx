@@ -223,7 +223,7 @@ export default function Home() {
                 <div className="year-card-icon" aria-hidden="true">
                   <GraduationCap size={28} strokeWidth={1.8} />
                 </div>
-                <h3 className="year-card-title">{year.title}</h3>
+                <h3 className="year-card-title">{year.name}</h3>
                 <p className="year-card-meta">
                   {stats.subjects} subjects • {stats.docs} documents
                 </p>
