@@ -122,7 +122,7 @@ export default function SignUp() {
   return (
     <AuthPage
       title="Create your account"
-      subtitle="Free to use. Reading and downloading notes never requires an account — signing in just keeps your account details in one place."
+      subtitle="Free to browse and preview notes. Sign in to download PDFs and keep your account details in one place."
     >
       {!configured ? (
         <AuthMessage tone="error">
@@ -235,7 +235,8 @@ export default function SignUp() {
       )}
 
       <p className="auth-alt">
-        Already have an account? <Link to="/signin">Sign in</Link>
+        Already have an account?{" "}
+        <Link to={`/signin?next=${encodeURIComponent(next)}`}>Sign in</Link>
       </p>
     </AuthPage>
   );

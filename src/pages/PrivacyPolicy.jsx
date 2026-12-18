@@ -34,7 +34,9 @@ export default function PrivacyPolicy() {
         <p>
           The website is served as a static application from Vercel.  It has no
           application server of its own and no standalone database.  Sign-in is
-          optional — guests may browse and download content without authenticating.
+          optional for browsing and previewing notes. Downloading PDFs requires
+          a signed-in student account (a site policy enforced in the interface;
+          study files remain hosted on public Google Drive links).
         </p>
       </section>
 

@@ -31,6 +31,7 @@ import {
   highlightParts,
   searchResources,
 } from "../lib/search.js";
+import AuthDownloadLink from "../components/AuthDownloadLink.jsx";
 import PdfViewer from "../components/PdfViewer.jsx";
 import Footer from "../components/Footer.jsx";
 
@@ -156,16 +157,15 @@ const ResultRow = memo(function ResultRow({
             <BookOpen size={14} aria-hidden="true" />
             Subject
           </Link>
-          <a
+          <AuthDownloadLink
             className="btn btn-ghost btn-sm"
             href={record.downloadUrl}
-            data-doc-action="download"
-            target="_blank"
-            rel="noopener noreferrer"
+            fileId={record.fileId}
+            title={record.title}
           >
             <Download size={14} aria-hidden="true" />
             Download
-          </a>
+          </AuthDownloadLink>
         </div>
       ) : null}
     </li>

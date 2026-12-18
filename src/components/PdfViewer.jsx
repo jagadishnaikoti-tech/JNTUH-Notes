@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Download, ExternalLink, Loader2, TriangleAlert, X } from "lucide-react";
+import { ExternalLink, Loader2, TriangleAlert, X } from "lucide-react";
+import AuthDownloadLink from "./AuthDownloadLink.jsx";
 
 /**
  * In-app PDF/document preview as a centered modal. Files live on Google Drive
@@ -83,16 +84,12 @@ export default function PdfViewer({ file, onClose }) {
               <ExternalLink size={15} aria-hidden="true" />
               Open PDF
             </a>
-            <a
+            <AuthDownloadLink
               href={downloadUrl}
-              data-doc-action="download"
-              target="_blank"
-              rel="noopener noreferrer"
+              fileId={file.fileId}
+              title={title}
               className="btn btn-primary btn-sm"
-            >
-              <Download size={15} aria-hidden="true" />
-              Download
-            </a>
+            />
             <button
               type="button"
               className="btn btn-ghost btn-sm btn-icon"

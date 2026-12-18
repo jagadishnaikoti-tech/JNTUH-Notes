@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   ArrowLeft,
-  Download,
   ExternalLink,
   Eye,
   FolderOpen,
@@ -18,6 +17,7 @@ import {
   getQuestionYears,
 } from "../data/questions.js";
 import { LINKS, SITE, YEARS, getResource } from "../data/site.js";
+import AuthDownloadLink from "../components/AuthDownloadLink.jsx";
 import Footer from "../components/Footer.jsx";
 import PdfViewer from "../components/PdfViewer.jsx";
 import NotFound from "./NotFound.jsx";
@@ -94,16 +94,12 @@ function QuestionSetRow({ item, onPreview }) {
             Subject folder
           </Link>
         ) : null}
-        <a
+        <AuthDownloadLink
           className="btn btn-primary btn-sm"
           href={item.downloadUrl}
-          data-doc-action="download"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Download size={15} aria-hidden="true" />
-          Download
-        </a>
+          fileId={item.fileId}
+          title={item.title}
+        />
       </div>
     </li>
   );

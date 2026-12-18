@@ -208,7 +208,10 @@ export default function SignIn() {
       )}
 
       <p className="auth-alt">
-        New to JNTUH Notes? <Link to="/signup">Create an account</Link>
+        New to JNTUH Notes?{" "}
+        <Link to={`/signup?next=${encodeURIComponent(next)}`}>
+          Create an account
+        </Link>
       </p>
     </AuthPage>
   );

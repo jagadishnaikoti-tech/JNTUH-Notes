@@ -1,5 +1,6 @@
-import { Download, ExternalLink, Eye, FileText } from "lucide-react";
+import { ExternalLink, Eye, FileText } from "lucide-react";
 import { extLabel } from "../data/site.js";
+import AuthDownloadLink from "./AuthDownloadLink.jsx";
 
 function formatBytes(bytes) {
   if (!bytes) return "";
@@ -72,16 +73,12 @@ export default function DocumentCard({
           <ExternalLink size={15} aria-hidden="true" />
           Open
         </a>
-        <a
+        <AuthDownloadLink
           className="btn btn-ghost btn-sm"
           href={file.downloadUrl}
-          data-doc-action="download"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Download size={15} aria-hidden="true" />
-          Download
-        </a>
+          fileId={file.fileId}
+          title={file.title}
+        />
       </div>
     </article>
   );
