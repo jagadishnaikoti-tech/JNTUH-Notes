@@ -470,7 +470,16 @@ ul { margin: 0; padding: 0; list-style: none; }
   box-shadow: 0 10px 30px rgba(11,16,74,0.12);
   min-width: 170px; text-align: left;
 }
-.hero-media-badge-top { top: 28px; right: -10px; left: auto; bottom: auto; min-width: 160px; }
+.hero-media-badge-top {
+  top: 28px; right: -10px; left: auto; bottom: auto; min-width: 160px;
+  z-index: 2;
+  animation: heroBadgeFloat 3.4s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes heroBadgeFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
 .hero-media-badge-value {
   display: block; font-family: var(--font-display); font-size: 30px; font-weight: 700; color: var(--color-foreground); line-height: 1.1;
 }
@@ -978,6 +987,7 @@ select:-webkit-autofill {
   .reveal { opacity: 1; transform: none; transition: none; }
   .reveal.is-in .year-card, .reveal.is-in .subject-card, .reveal.is-in .quick-card, .reveal.is-in .question-card, .reveal.is-in .doc-card, .reveal.is-in .qs-item, .reveal.is-in .single-counter { animation: none; }
   .btn:hover, .year-card:hover, .subject-card:hover, .quick-card:hover, .doc-card:hover, .question-card:hover, .chip:hover, .searchbar-btn:hover, .single-counter:hover { transform: none; }
+  .hero-media-badge-top { animation: none; }
 }
 
 /* ------------------------------------------------------------ Responsive */
