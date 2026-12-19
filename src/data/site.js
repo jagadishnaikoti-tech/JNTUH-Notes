@@ -34,7 +34,7 @@ export const getResource = (groupId, label) =>
 
 // ---- Verbatim site chrome text -------------------------------------------
 export const SITE = {
-  brand: "CSE & AIML · R22",
+  brand: "CSE & AIML & AIDS · R22",
   navNote: "Free to use. No sign-up required.",
   searchPlaceholder: "Don't Stress. Do your Best. Forget the Rest.",
   // `author` is the original copyright-credits handle preserved verbatim from
@@ -48,7 +48,7 @@ export const SITE = {
     "Organised B.Tech CSE & AIML study material for the JNTUH R22 regulation.",
   meta: [
     "Course: B.Tech",
-    "Branch: CSE & AIML",
+    "Branch: CSE & AIML & AIDS",
     "Regulation: R22",
     "Board: JNTUH",
   ],
