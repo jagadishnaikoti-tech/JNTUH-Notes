@@ -1,6 +1,7 @@
 import { ExternalLink, Eye, FileText } from "lucide-react";
 import { extLabel } from "../data/site.js";
 import AuthDownloadLink from "./AuthDownloadLink.jsx";
+import BookmarkButton from "./BookmarkButton.jsx";
 
 function formatBytes(bytes) {
   if (!bytes) return "";
@@ -21,6 +22,8 @@ export default function DocumentCard({
   subject = "",
   yearName = "",
   yearId = "",
+  groupId = "",
+  folderId = "",
 }) {
   const canPreview = typeof onPreview === "function";
 
@@ -78,6 +81,15 @@ export default function DocumentCard({
           href={file.downloadUrl}
           fileId={file.fileId}
           title={file.title}
+        />
+        <BookmarkButton
+          resource={{
+            ...file,
+            subject: subject || file.subject || "",
+            yearId: yearId || file.yearId || "",
+            groupId: groupId || file.groupId || "",
+            folderId: folderId || file.folderId || "",
+          }}
         />
       </div>
     </article>

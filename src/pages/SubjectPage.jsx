@@ -130,12 +130,23 @@ export default function SubjectPage() {
             subject={resource.label}
             yearName={/^year\d$/.test(groupId) ? ctx.title : ""}
             yearId={/^year\d$/.test(groupId) ? groupId.replace("year", "") : ""}
+            groupId={groupId}
+            folderId={folderId}
           />
         </>
       )}
 
       {preview ? (
-        <PdfViewer file={preview} onClose={() => setPreview(null)} />
+        <PdfViewer
+          file={{
+            ...preview,
+            subject: resource.label,
+            yearId: /^year\d$/.test(groupId) ? groupId.replace("year", "") : "",
+            groupId,
+            folderId,
+          }}
+          onClose={() => setPreview(null)}
+        />
       ) : null}
 
       <Footer />

@@ -32,6 +32,7 @@ import {
   searchResources,
 } from "../lib/search.js";
 import AuthDownloadLink from "../components/AuthDownloadLink.jsx";
+import BookmarkButton from "../components/BookmarkButton.jsx";
 import PdfViewer from "../components/PdfViewer.jsx";
 import Footer from "../components/Footer.jsx";
 
@@ -137,6 +138,7 @@ const ResultRow = memo(function ResultRow({
           target="_blank"
           rel="noopener noreferrer"
           data-index={index}
+          data-doc-action="open"
         >
           {inner}
         </a>
@@ -166,6 +168,7 @@ const ResultRow = memo(function ResultRow({
             <Download size={14} aria-hidden="true" />
             Download
           </AuthDownloadLink>
+          <BookmarkButton resource={record} />
         </div>
       ) : null}
     </li>

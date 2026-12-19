@@ -89,7 +89,11 @@ function routeDescriptors() {
     { kind: "signin", path: "/signin" },
     { kind: "signup", path: "/signup" },
     { kind: "forgot-password", path: "/forgot-password" },
-    { kind: "account", path: "/account" }
+    { kind: "account", path: "/account" },
+    { kind: "dashboard", path: "/dashboard" },
+    { kind: "notes", path: "/notes" },
+    { kind: "exams", path: "/exams" },
+    { kind: "practice", path: "/practice" }
   );
 
   // Admin area routes: real app routes (lazy SPA) that must resolve on direct
@@ -201,6 +205,10 @@ function main() {
     "signup",
     "forgot-password",
     "account",
+    "dashboard",
+    "notes",
+    "exams",
+    "practice",
     "admin",
   ]);
   const urls = routes

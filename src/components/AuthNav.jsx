@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { LogIn, LogOut, User, UserPlus } from "lucide-react";
+import { BookMarked, CalendarDays, LayoutDashboard, LogIn, LogOut, Timer, User, UserPlus } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 import "../styles/auth.css";
 
@@ -109,6 +109,22 @@ export default function AuthNav({ variant = "header" }) {
             <span>{user?.email}</span>
           </span>
         </span>
+        <Link className="auth-side-link" to="/dashboard">
+          <LayoutDashboard size={16} aria-hidden="true" />
+          <span>My learning</span>
+        </Link>
+        <Link className="auth-side-link" to="/notes">
+          <BookMarked size={16} aria-hidden="true" />
+          <span>Personal notes</span>
+        </Link>
+        <Link className="auth-side-link" to="/exams">
+          <CalendarDays size={16} aria-hidden="true" />
+          <span>Exam timetable</span>
+        </Link>
+        <Link className="auth-side-link" to="/practice">
+          <Timer size={16} aria-hidden="true" />
+          <span>Practice Arena</span>
+        </Link>
         <Link className="auth-side-link" to="/account">
           <User size={16} aria-hidden="true" />
           <span>My account</span>
@@ -154,9 +170,45 @@ export default function AuthNav({ variant = "header" }) {
           </div>
           <Link
             role="menuitem"
-            to="/account"
+            to="/dashboard"
             className="auth-dropdown-item"
             ref={firstItemRef}
+            onClick={() => setOpen(false)}
+          >
+            <LayoutDashboard size={15} aria-hidden="true" />
+            My learning
+          </Link>
+          <Link
+            role="menuitem"
+            to="/notes"
+            className="auth-dropdown-item"
+            onClick={() => setOpen(false)}
+          >
+            <BookMarked size={15} aria-hidden="true" />
+            Personal notes
+          </Link>
+          <Link
+            role="menuitem"
+            to="/exams"
+            className="auth-dropdown-item"
+            onClick={() => setOpen(false)}
+          >
+            <CalendarDays size={15} aria-hidden="true" />
+            Exam timetable
+          </Link>
+          <Link
+            role="menuitem"
+            to="/practice"
+            className="auth-dropdown-item"
+            onClick={() => setOpen(false)}
+          >
+            <Timer size={15} aria-hidden="true" />
+            Practice Arena
+          </Link>
+          <Link
+            role="menuitem"
+            to="/account"
+            className="auth-dropdown-item"
             onClick={() => setOpen(false)}
           >
             <User size={15} aria-hidden="true" />

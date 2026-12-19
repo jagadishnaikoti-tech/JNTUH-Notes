@@ -20,6 +20,7 @@ import {
   getFirebaseApp,
   loadAuth,
   loadFirestore,
+  shouldUseLocalFirebaseEmulators,
 } from "../src/lib/firebase.js";
 
 const DEMO_PROJECT = "demo-jntuh-notes";
@@ -30,6 +31,11 @@ const AUTH_EMULATOR_URL = "http://127.0.0.1:9099";
 if (firebaseConfig.projectId !== DEMO_PROJECT) {
   throw new Error(
     `E2E harness refuses project "${firebaseConfig.projectId}"; expected "${DEMO_PROJECT}".`
+  );
+}
+if (!shouldUseLocalFirebaseEmulators()) {
+  throw new Error(
+    "E2E harness refuses to start because the shared Firebase bootstrap did not enable the local emulator gates."
   );
 }
 
@@ -44,11 +50,8 @@ if (!app) {
   throw new Error("E2E harness could not initialise Firebase (missing VITE_FIREBASE_*).");
 }
 
-const { getFirestore, connectFirestoreEmulator } = await loadFirestore();
-connectFirestoreEmulator(getFirestore(app), FIRESTORE_HOST, FIRESTORE_PORT);
-
-const { getAuth, connectAuthEmulator } = await loadAuth();
-connectAuthEmulator(getAuth(app), AUTH_EMULATOR_URL, { disableWarnings: true });
+await loadFirestore();
+await loadAuth();
 
 window.__e2e = {
   projectId: firebaseConfig.projectId,

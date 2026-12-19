@@ -3,6 +3,10 @@ Allow: /
 
 # The admin panel is private and must never be indexed or crawled.
 Disallow: /admin
+Disallow: /dashboard
+Disallow: /notes
+Disallow: /exams
+Disallow: /practice
 
 # Canonical XML sitemap (generated at build time from the real route + resource
 # inventory).

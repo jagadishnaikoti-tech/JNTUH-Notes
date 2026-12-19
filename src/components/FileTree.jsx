@@ -22,6 +22,8 @@ export default function FileTree({
   subject = "",
   yearName = "",
   yearId = "",
+  groupId = "",
+  folderId = "",
 }) {
   const files = nodes.filter((n) => n.type === "file");
   const folders = nodes.filter((n) => n.type === "folder");
@@ -38,6 +40,8 @@ export default function FileTree({
               subject={subject}
               yearName={yearName}
               yearId={yearId}
+              groupId={groupId}
+              folderId={folderId}
             />
           ))}
         </div>
@@ -71,6 +75,8 @@ export default function FileTree({
                 subject={subject}
                 yearName={yearName}
                 yearId={yearId}
+                groupId={groupId}
+                folderId={folderId}
               />
             </div>
           </details>

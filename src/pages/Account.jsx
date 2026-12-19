@@ -208,6 +208,18 @@ export default function Account() {
           <LogOut size={16} aria-hidden="true" />
           Sign out
         </button>
+        <Link className="auth-inline-link" to="/dashboard">
+          Open my learning dashboard
+        </Link>
+        <Link className="auth-inline-link" to="/notes">
+          Open personal notes
+        </Link>
+        <Link className="auth-inline-link" to="/exams">
+          Open exam timetable
+        </Link>
+        <Link className="auth-inline-link" to="/practice">
+          Open Practice Arena
+        </Link>
         <Link className="auth-inline-link" to="/privacy-policy">
           How your account data is handled
         </Link>

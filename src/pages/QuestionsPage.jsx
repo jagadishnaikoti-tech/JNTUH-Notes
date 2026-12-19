@@ -18,6 +18,7 @@ import {
 } from "../data/questions.js";
 import { LINKS, SITE, YEARS, getResource } from "../data/site.js";
 import AuthDownloadLink from "../components/AuthDownloadLink.jsx";
+import BookmarkButton from "../components/BookmarkButton.jsx";
 import Footer from "../components/Footer.jsx";
 import PdfViewer from "../components/PdfViewer.jsx";
 import NotFound from "./NotFound.jsx";
@@ -99,6 +100,13 @@ function QuestionSetRow({ item, onPreview }) {
           href={item.downloadUrl}
           fileId={item.fileId}
           title={item.title}
+        />
+        <BookmarkButton
+          resource={{
+            ...item,
+            folderId: item.subjectFolderId || "",
+            groupId: item.yearId ? `year${item.yearId}` : "",
+          }}
         />
       </div>
     </li>

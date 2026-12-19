@@ -7,13 +7,17 @@ import {
   ChevronsLeft,
   ChevronsRight,
   Code2,
+  CalendarDays,
   GraduationCap,
+  Timer,
   Home,
+  LayoutDashboard,
   Map as MapIcon,
   Search,
   X,
 } from "lucide-react";
 import { CODE_LINKS, LINKS, SITE, YEARS } from "../data/site.js";
+import { useAuth } from "../context/AuthContext.jsx";
 import { useSidebar } from "./SidebarContext.jsx";
 import SidebarItem from "./SidebarItem.jsx";
 import SocialChannels from "./SocialChannels.jsx";
@@ -30,6 +34,7 @@ const NAV = {
 
 export default function Sidebar() {
   const { pathname } = useLocation();
+  const { isAuthenticated } = useAuth();
   const {
     collapsed,
     mobileOpen,
@@ -144,6 +149,38 @@ export default function Sidebar() {
             active={pathname === "/years"}
             collapsed={collapsed}
           />
+          {isAuthenticated ? (
+            <>
+              <SidebarItem
+                to="/dashboard"
+                label="My learning"
+                icon={LayoutDashboard}
+                active={pathname === "/dashboard"}
+                collapsed={collapsed}
+              />
+              <SidebarItem
+                to="/notes"
+                label="Personal notes"
+                icon={BookMarked}
+                active={pathname === "/notes"}
+                collapsed={collapsed}
+              />
+              <SidebarItem
+                to="/exams"
+                label="Exam timetable"
+                icon={CalendarDays}
+                active={pathname === "/exams"}
+                collapsed={collapsed}
+              />
+              <SidebarItem
+                to="/practice"
+                label="Practice Arena"
+                icon={Timer}
+                active={pathname === "/practice" || pathname.startsWith("/practice/")}
+                collapsed={collapsed}
+              />
+            </>
+          ) : null}
 
           <p className="sidebar-section-label">Subjects by year</p>
 

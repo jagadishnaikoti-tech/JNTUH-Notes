@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ExternalLink, Loader2, TriangleAlert, X } from "lucide-react";
 import AuthDownloadLink from "./AuthDownloadLink.jsx";
+import BookmarkButton from "./BookmarkButton.jsx";
 
 /**
  * In-app PDF/document preview as a centered modal. Files live on Google Drive
@@ -90,6 +91,7 @@ export default function PdfViewer({ file, onClose }) {
               title={title}
               className="btn btn-primary btn-sm"
             />
+            <BookmarkButton resource={file} />
             <button
               type="button"
               className="btn btn-ghost btn-sm btn-icon"

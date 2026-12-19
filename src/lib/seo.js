@@ -218,6 +218,30 @@ export function seoFor(desc) {
         "Manage your JNTUH Notes account details and session.";
       robots = NOINDEX_ROBOTS;
       break;
+    case "dashboard":
+      title = "My Learning Dashboard | JNTUH Notes";
+      description =
+        "See your academic year, recent study activity, saved PDFs and upcoming exams.";
+      robots = NOINDEX_ROBOTS;
+      break;
+    case "notes":
+      title = "Personal Notes | JNTUH Notes";
+      description =
+        "Create, edit and search your private study notes.";
+      robots = NOINDEX_ROBOTS;
+      break;
+    case "exams":
+      title = "Exam Timetable | JNTUH Notes";
+      description =
+        "Manage your personal examination dates, countdown and timetable.";
+      robots = NOINDEX_ROBOTS;
+      break;
+    case "practice":
+      title = "PYQ Practice Arena | JNTUH Notes";
+      description =
+        "Practise catalogued previous-year papers with a timer and private session history.";
+      robots = NOINDEX_ROBOTS;
+      break;
     case "privacy":
       title = "Privacy Policy | JNTUH Notes";
       description =
@@ -322,6 +346,26 @@ export function buildCrumbs(desc) {
       ];
     case "account":
       return [home, { label: "My account", path: "/account", current: true }];
+    case "dashboard":
+      return [home, { label: "My learning", path: "/dashboard", current: true }];
+    case "notes":
+      return [
+        home,
+        { label: "My learning", path: "/dashboard" },
+        { label: "Personal notes", path: "/notes", current: true },
+      ];
+    case "exams":
+      return [
+        home,
+        { label: "My learning", path: "/dashboard" },
+        { label: "Exam timetable", path: "/exams", current: true },
+      ];
+    case "practice":
+      return [
+        home,
+        { label: "My learning", path: "/dashboard" },
+        { label: "Practice Arena", path: "/practice", current: true },
+      ];
     case "privacy":
       return [
         home,

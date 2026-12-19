@@ -26,8 +26,15 @@ import SignIn from "./pages/SignIn.jsx";
 import SignUp from "./pages/SignUp.jsx";
 import ForgotPassword from "./pages/ForgotPassword.jsx";
 import Account from "./pages/Account.jsx";
+import Dashboard from "./pages/Dashboard.jsx";
+import Notes from "./pages/Notes.jsx";
+import Exams from "./pages/Exams.jsx";
+import Practice from "./pages/Practice.jsx";
+import PracticeSession from "./pages/PracticeSession.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import StudentActivityTracker from "./components/StudentActivityTracker.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
+import { BookmarksProvider } from "./context/BookmarksContext.jsx";
 import { applyRouteHead } from "./lib/head.js";
 
 // The whole admin area (and the Firebase Auth/Firestore SDKs it needs) is code
@@ -57,6 +64,7 @@ function Layout() {
       {/* First-party analytics: page views + PDF click tracking (public only). */}
       <PageViewTracker />
       <PdfClickTracker />
+      <StudentActivityTracker />
       <Sidebar />
       <div className="app-main">
         <Header />
@@ -93,6 +101,7 @@ export default function App() {
       <ToastProvider>
         <SidebarProvider>
           <AuthProvider>
+            <BookmarksProvider>
             <Routes>
               <Route element={<Layout />}>
                 <Route path="/" element={<Home />} />
@@ -113,6 +122,46 @@ export default function App() {
                     </ProtectedRoute>
                   }
                 />
+                <Route
+                  path="/dashboard"
+                  element={
+                    <ProtectedRoute>
+                      <Dashboard />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/notes"
+                  element={
+                    <ProtectedRoute>
+                      <Notes />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/exams"
+                  element={
+                    <ProtectedRoute>
+                      <Exams />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/practice"
+                  element={
+                    <ProtectedRoute>
+                      <Practice />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/practice/session/:sessionId"
+                  element={
+                    <ProtectedRoute>
+                      <PracticeSession />
+                    </ProtectedRoute>
+                  }
+                />
                 <Route path="/privacy-policy" element={<PrivacyPolicy />} />
                 <Route path="/terms-and-conditions" element={<TermsConditions />} />
                 <Route path="/sitemaps" element={<SiteMap />} />
@@ -129,6 +178,7 @@ export default function App() {
                 }
               />
             </Routes>
+            </BookmarksProvider>
           </AuthProvider>
         </SidebarProvider>
       </ToastProvider>

@@ -51,20 +51,92 @@ export function getFirebaseApp() {
   return appPromise;
 }
 
+// --- Local emulator connection (E2E development only) -----------------------
+// Production builds and the default Vite dev server never take this path.
+// Gates use import.meta.env.DEV / MODE directly so `vite build` can drop the
+// emulator hosts from the production bundle. Connection is idempotent so the
+// dedicated harness entries can share this bootstrap without connecting twice.
+
+export function shouldUseLocalFirebaseEmulators() {
+  if (!import.meta.env.DEV) return false;
+  if (import.meta.env.MODE !== "e2e") return false;
+  return (
+    firebaseConfig.projectId === "demo-jntuh-notes" &&
+    firebaseConfig.projectId !== "jntuh-notes-6ef74"
+  );
+}
+
+let emulatorConnectPromise = null;
+
+async function connectLocalEmulatorsIfNeeded() {
+  if (!import.meta.env.DEV) return;
+  if (import.meta.env.MODE !== "e2e") return;
+  if (!shouldUseLocalFirebaseEmulators()) return;
+  if (!emulatorConnectPromise) {
+    emulatorConnectPromise = (async () => {
+      const AUTH_EMULATOR_URL = "http://127.0.0.1:9099";
+      const FIRESTORE_EMULATOR_HOST = "127.0.0.1";
+      const FIRESTORE_EMULATOR_PORT = 8080;
+      const app = await getFirebaseApp();
+      if (!app) return;
+
+      if (!authSdk) authSdk = import("firebase/auth");
+      if (!firestoreSdk) firestoreSdk = import("firebase/firestore");
+      const [authMod, firestoreMod] = await Promise.all([authSdk, firestoreSdk]);
+
+      const auth = authMod.getAuth(app);
+      if (!auth.emulatorConfig) {
+        authMod.connectAuthEmulator(auth, AUTH_EMULATOR_URL, {
+          disableWarnings: true,
+        });
+      }
+
+      const db = firestoreMod.getFirestore(app);
+      try {
+        firestoreMod.connectFirestoreEmulator(
+          db,
+          FIRESTORE_EMULATOR_HOST,
+          FIRESTORE_EMULATOR_PORT
+        );
+      } catch (err) {
+        // Vite HMR can re-evaluate this module after Firestore is already bound.
+        if (!/already/i.test(String(err?.message || err))) throw err;
+      }
+
+      if (typeof window !== "undefined") {
+        window.__jntuhFirebaseEmulators = {
+          projectId: firebaseConfig.projectId,
+          auth: AUTH_EMULATOR_URL,
+          firestore: `${FIRESTORE_EMULATOR_HOST}:${FIRESTORE_EMULATOR_PORT}`,
+          mode: import.meta.env.MODE,
+        };
+      }
+    })().catch((err) => {
+      emulatorConnectPromise = null;
+      throw err;
+    });
+  }
+  await emulatorConnectPromise;
+}
+
 // --- Lazy SDK loaders -------------------------------------------------------
 // Each heavy SDK is imported the first time it is needed and cached by the
 // browser module loader afterwards.
 
 let firestoreSdk = null;
-export function loadFirestore() {
+export async function loadFirestore() {
   if (!firestoreSdk) firestoreSdk = import("firebase/firestore");
-  return firestoreSdk;
+  const mod = await firestoreSdk;
+  await connectLocalEmulatorsIfNeeded();
+  return mod;
 }
 
 let authSdk = null;
-export function loadAuth() {
+export async function loadAuth() {
   if (!authSdk) authSdk = import("firebase/auth");
-  return authSdk;
+  const mod = await authSdk;
+  await connectLocalEmulatorsIfNeeded();
+  return mod;
 }
 
 let analyticsSdk = null;

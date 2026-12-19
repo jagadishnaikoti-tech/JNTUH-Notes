@@ -39,6 +39,14 @@ export function describeRoute(pathname) {
       return { kind: "forgot-password", path };
     case "/account":
       return { kind: "account", path };
+    case "/dashboard":
+      return { kind: "dashboard", path };
+    case "/notes":
+      return { kind: "notes", path };
+    case "/exams":
+      return { kind: "exams", path };
+    case "/practice":
+      return { kind: "practice", path };
     case "/privacy-policy":
       return { kind: "privacy", path };
     case "/terms-and-conditions":
@@ -62,6 +70,10 @@ export function describeRoute(pathname) {
       path,
       label: labels[path] || "Administration",
     };
+  }
+
+  if (path.startsWith("/practice/")) {
+    return { kind: "practice", path: "/practice" };
   }
 
   const questionMatch = /^\/questions\/([^/]+)$/.exec(path);

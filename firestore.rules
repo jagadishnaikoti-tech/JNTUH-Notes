@@ -7,11 +7,17 @@ rules_version = '2';
 //   * Visitors are anonymous and may only CREATE validated analytics events.
 //     They can never read other visitors' events, update or delete anything.
 //   * Only an authenticated administrator may read analytics or manage
-//     channels/settings. "Administrator" means a Firebase Auth user carrying the
-//     custom claim `admin == true`. Creating an account never grants this - the
-//     claim is set out-of-band with the Admin SDK (see scripts/set-admin.mjs).
+//     channels, alerts and settings. "Administrator" means a Firebase Auth user
+//     carrying the custom claim `admin == true`. Creating an account never
+//     grants this - the claim is set out-of-band with the Admin SDK (see
+//     scripts/set-admin.mjs).
+//   * Alert Radar visitors may read PUBLISHED alerts only; every alert write
+//     (create/update/publish/unpublish/delete) is admin-only.
 //   * Daily aggregates are written only by a trusted backend; the client can
 //     never write them.
+//   * Student personal records live in owner subcollections under users/{uid}.
+//     Ownership is the authenticated UID in the path. An admin claim does not
+//     grant access to another student's notes, bookmarks, exams or history.
 //
 // Deploy with:  firebase deploy --only firestore:rules
 // ===========================================================================
@@ -33,6 +39,52 @@ service cloud.firestore {
     function isString(v, maxLen) {
       return v is string && v.size() <= maxLen;
     }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isNonEmptyString(v, maxLen) {
+      return isString(v, maxLen) && v.size() >= 1;
+    }
+
+    // Google Drive file / folder identifiers used by the local PDF catalog.
+    function isResourceId(v) {
+      return v is string
+        && v.size() >= 20
+        && v.size() <= 64
+        && v.matches('^[A-Za-z0-9_-]+$');
+    }
+
+    function isSafeDocId(v) {
+      return v is string
+        && v.size() >= 8
+        && v.size() <= 128
+        && v.matches('^[A-Za-z0-9_-]+$');
+    }
+
+    function optionalString(d, key, maxLen) {
+      return !(key in d) || isString(d[key], maxLen);
+    }
+
+    function optionalResourceId(d, key) {
+      return !(key in d) || d[key] == '' || isResourceId(d[key]);
+    }
+
+    function optionalYearId(d) {
+      return !('yearId' in d)
+        || d.yearId == null
+        || (d.yearId is int && d.yearId >= 1 && d.yearId <= 4);
+    }
+
+    function isCreateTimestamp(d, key) {
+      return key in d && d[key] is timestamp && d[key] == request.time;
+    }
+
+    function unchanged(d, existing, key) {
+      return d[key] == existing[key];
+    }
+
 
     // ---- analyticsEvents/{eventId} ----------------------------------------
     // Append-only, anonymous, validated event stream. This is the dashboard's
@@ -86,7 +138,125 @@ service cloud.firestore {
     match /channels/{channelId} {
       allow read: if isAdmin() || resource.data.active == true;
       allow create, update: if isAdmin() && validChannel(request.resource.data);
-      allow delete: if isAdmin();
+      allow delete: if false;
+    }
+
+    // ---- alerts/{alertId} --------------------------------------------------
+    // JNTUH Alert Radar. Public visitors may read PUBLISHED alerts only, and
+    // their query MUST filter `status == "published"` (the rules require it).
+    // Administrators manage everything and are the only writers, so the
+    // verification metadata (verifiedAt / verifiedBy) can never be set or
+    // altered by an unprivileged user.
+
+    function validAlert(d) {
+      return d.keys().hasOnly([
+          'title', 'summary', 'category', 'sourceName', 'sourceUrl',
+          'publishedAt', 'deadlineAt', 'status', 'pinned', 'audience', 'tags',
+          'verifiedAt', 'verifiedBy', 'createdBy', 'updatedBy', 'createdAt',
+          'updatedAt', 'schemaVersion'
+        ])
+        && d.keys().hasAll([
+          'title', 'summary', 'category', 'sourceUrl', 'status', 'pinned',
+          'createdBy', 'updatedBy', 'createdAt', 'updatedAt', 'schemaVersion'
+        ])
+        && isString(d.title, 200) && d.title.size() >= 3
+        && isString(d.summary, 600) && d.summary.size() >= 1
+        && d.category in ['exams', 'timetable', 'calendar', 'results',
+              'admissions', 'scholarship', 'deadline', 'general']
+        && isString(d.sourceName, 80)
+        && isString(d.sourceUrl, 500) && d.sourceUrl.matches('^https?://.+')
+        && d.status in ['draft', 'published']
+        && d.pinned is bool
+        && d.schemaVersion is number
+        && d.createdAt is timestamp && d.updatedAt is timestamp
+        && isString(d.createdBy, 200) && isString(d.updatedBy, 200)
+        && (!d.keys().hasAny(['publishedAt']) || d.publishedAt == null
+              || d.publishedAt is timestamp)
+        && (!d.keys().hasAny(['deadlineAt']) || d.deadlineAt == null
+              || d.deadlineAt is timestamp)
+        && (!d.keys().hasAny(['verifiedAt']) || d.verifiedAt == null
+              || d.verifiedAt is timestamp)
+        && (!d.keys().hasAny(['verifiedBy']) || isString(d.verifiedBy, 200))
+        // Hardening: a PUBLISHED alert must carry verification metadata -
+        // verifiedAt is a real timestamp and verifiedBy a non-empty actor.
+        // verifyAlert() is the only writer of these fields; publishing never
+        // stamps them (src/lib/alerts.js publishAlert refuses instead).
+        && (d.status != 'published'
+              || (d.keys().hasAll(['verifiedAt', 'verifiedBy'])
+                    && d.verifiedAt is timestamp
+                    && isString(d.verifiedBy, 200) && d.verifiedBy.size() >= 1))
+        && (!d.keys().hasAny(['audience']) || d.audience is list)
+        && (!d.keys().hasAny(['tags']) || d.tags is list);
+    }
+
+    match /alerts/{alertId} {
+      allow read: if isAdmin() || resource.data.status == 'published';
+      allow create, update: if isAdmin() && validAlert(request.resource.data);
+      allow delete: if false;
+    }
+
+    // ---- ingestItems/{itemId} ---------------------------------------------
+    // JNTUH Alert Radar STAGING (Phase 2). These documents are written ONLY by
+    // the trusted collector through the Admin SDK, which bypasses these rules.
+    // A client may never create an item, because the collector owns the item's
+    // identity and every notice-derived field (title, URLs, hashes, source ids
+    // and the collector timestamps). The single client mutation permitted is an
+    // administrator moving a staged item through the review state machine.
+
+    // The only fields an administrator may change on a staged item. Everything
+    // else in the document is immutable from the client side.
+    function reviewUpdateFields() {
+      return ['reviewState', 'promotedAlertId', 'promotedAt', 'promotedBy'];
+    }
+
+    // Promotion metadata is all-or-nothing. A `promoted` item must carry a
+    // well-formed alert id, timestamp and actor. Any other state may *keep* a
+    // previous promotion's metadata as history, but every present field must
+    // still be correctly typed (no dumping a map or a number in `promotedAt`).
+    function validPromotion(d) {
+      return d.reviewState == 'promoted'
+        ? (d.keys().hasAll(['promotedAlertId', 'promotedAt', 'promotedBy'])
+            && isString(d.promotedAlertId, 200) && d.promotedAlertId.size() >= 1
+            && d.promotedAt is timestamp
+            && isString(d.promotedBy, 200) && d.promotedBy.size() >= 1)
+        : ((!d.keys().hasAny(['promotedAlertId']) || d.promotedAlertId == null
+              || (isString(d.promotedAlertId, 200) && d.promotedAlertId.size() >= 1))
+            && (!d.keys().hasAny(['promotedAt']) || d.promotedAt == null
+              || d.promotedAt is timestamp)
+            && (!d.keys().hasAny(['promotedBy']) || d.promotedBy == null
+              || (isString(d.promotedBy, 200) && d.promotedBy.size() >= 1)));
+    }
+
+    function validReviewUpdate(d, existing) {
+      return d.diff(existing).affectedKeys().hasOnly(reviewUpdateFields())
+        && d.keys().hasAll(['reviewState'])
+        && d.reviewState in ['new', 'promoted', 'ignored']
+        && validPromotion(d);
+    }
+
+    match /ingestItems/{itemId} {
+      allow read: if isAdmin();
+      allow create: if false;   // the collector is the only creator
+      allow update: if isAdmin() && validReviewUpdate(request.resource.data, resource.data);
+      allow delete: if false;
+    }
+
+    // ---- ingestRuns/{runId} -----------------------------------------------
+    // One audit document per collector run (status, counters, source summary).
+    // Written only by the collector; administrators may read the audit trail.
+
+    match /ingestRuns/{runId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // ---- ingestSourceHealth/{sourceId} ------------------------------------
+    // Rolling per-source health (consecutive failures, last notices, error).
+    // Written only by the collector; administrators may read it.
+
+    match /ingestSourceHealth/{sourceId} {
+      allow read: if isAdmin();
+      allow write: if false;
     }
 
     // ---- settings/{docId} --------------------------------------------------
@@ -98,13 +268,285 @@ service cloud.firestore {
     }
 
     // ---- users/{uid} -------------------------------------------------------
-    // Optional administrator profile/role metadata. Roles are NOT read from
-    // here for authorization (custom claims are authoritative); these rules
-    // simply prevent self-service writes or privilege escalation via documents.
+    // Optional student profile document (display name, email, timestamps).
+    // Authorization NEVER reads from here - the `admin` custom claim is
+    // authoritative. These rules let a student maintain only their own display
+    // name, and prevent privilege escalation through document fields.
+
+    function validProfileCreate(d) {
+      return d.keys().hasOnly(['displayName', 'email', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll(['displayName'])
+        && isString(d.displayName, 120)
+        && (!d.keys().hasAny(['email']) || isString(d.email, 200));
+    }
+
+    function validProfileUpdate(d, existing) {
+      return d.diff(existing).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt'])
+        && isString(d.displayName, 120)
+        && (!d.keys().hasAny(['email']) || isString(d.email, 200));
+    }
 
     match /users/{uid} {
-      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow read: if (isSignedIn() && request.auth.uid == uid) || isAdmin();
+      allow create: if isSignedIn() && request.auth.uid == uid
+        && validProfileCreate(request.resource.data);
+      allow update: if isSignedIn() && request.auth.uid == uid
+        && validProfileUpdate(request.resource.data, resource.data);
+      allow delete: if false;
+      // Administrators retain full access to every profile.
       allow write: if isAdmin();
+
+      // Personal study data lives only in the owner-scoped subcollections
+      // below. Admin claims never open those paths.
+      function validAcademicPreferences(d) {
+        return d.keys().hasOnly(['yearId', 'semester', 'createdAt', 'updatedAt'])
+          && d.keys().hasAll(['yearId', 'semester', 'createdAt', 'updatedAt'])
+          && (d.yearId == null || (d.yearId is int && d.yearId >= 1 && d.yearId <= 4))
+          && (d.semester == null || d.semester == 1 || d.semester == 2)
+          && d.createdAt is timestamp
+          && d.updatedAt is timestamp;
+      }
+
+      match /preferences/{prefId} {
+        allow read: if isOwner(uid) && prefId == 'academic';
+        allow create: if isOwner(uid)
+          && prefId == 'academic'
+          && validAcademicPreferences(request.resource.data)
+          && isCreateTimestamp(request.resource.data, 'createdAt')
+          && isCreateTimestamp(request.resource.data, 'updatedAt');
+        allow update: if isOwner(uid)
+          && prefId == 'academic'
+          && validAcademicPreferences(request.resource.data)
+          && unchanged(request.resource.data, resource.data, 'createdAt')
+          && isCreateTimestamp(request.resource.data, 'updatedAt');
+        allow delete: if isOwner(uid) && prefId == 'academic';
+      }
+
+      function validBookmark(d, bookmarkId) {
+        return d.keys().hasOnly([
+            'fileId', 'title', 'ext', 'path', 'groupId', 'folderId',
+            'yearId', 'subject', 'createdAt', 'updatedAt'
+          ])
+          && d.keys().hasAll(['fileId', 'title', 'createdAt', 'updatedAt'])
+          && bookmarkId == d.fileId
+          && isResourceId(d.fileId)
+          && isNonEmptyString(d.title, 300)
+          && optionalString(d, 'ext', 20)
+          && optionalString(d, 'path', 500)
+          && optionalString(d, 'groupId', 40)
+          && optionalResourceId(d, 'folderId')
+          && optionalYearId(d)
+          && optionalString(d, 'subject', 80)
+          && d.createdAt is timestamp
+          && d.updatedAt is timestamp;
+      }
+
+      match /bookmarks/{bookmarkId} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && validBookmark(request.resource.data, bookmarkId)
+          && isCreateTimestamp(request.resource.data, 'createdAt')
+          && isCreateTimestamp(request.resource.data, 'updatedAt');
+        allow update: if isOwner(uid)
+          && validBookmark(request.resource.data, bookmarkId)
+          && unchanged(request.resource.data, resource.data, 'createdAt')
+          && unchanged(request.resource.data, resource.data, 'fileId')
+          && isCreateTimestamp(request.resource.data, 'updatedAt');
+      }
+
+      function validNote(d) {
+        return d.keys().hasOnly([
+            'kind', 'fileId', 'pageNumber', 'title', 'body',
+            'yearId', 'subject', 'createdAt', 'updatedAt'
+          ])
+          && d.keys().hasAll(['kind', 'title', 'body', 'createdAt', 'updatedAt'])
+          && d.kind in ['note', 'page-ref']
+          && isString(d.title, 200)
+          && isString(d.body, 4000)
+          && optionalResourceId(d, 'fileId')
+          && optionalYearId(d)
+          && optionalString(d, 'subject', 80)
+          && (
+            d.kind == 'note'
+              ? (!('pageNumber' in d) || d.pageNumber == null
+                  || (d.pageNumber is int && d.pageNumber >= 1 && d.pageNumber <= 5000))
+              : (d.pageNumber is int && d.pageNumber >= 1 && d.pageNumber <= 5000
+                  && 'fileId' in d && isResourceId(d.fileId))
+          )
+          && d.createdAt is timestamp
+          && d.updatedAt is timestamp;
+      }
+
+      match /notes/{noteId} {
+        // List queries cannot prove per-document id shape, so reads rely on
+        // path ownership. Writes still require a safe note id.
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && isSafeDocId(noteId)
+          && validNote(request.resource.data)
+          && isCreateTimestamp(request.resource.data, 'createdAt')
+          && isCreateTimestamp(request.resource.data, 'updatedAt');
+        allow update: if isOwner(uid)
+          && isSafeDocId(noteId)
+          && validNote(request.resource.data)
+          && unchanged(request.resource.data, resource.data, 'createdAt')
+          && isCreateTimestamp(request.resource.data, 'updatedAt');
+      }
+
+      function validExam(d) {
+        return d.keys().hasOnly([
+            'title', 'subject', 'subjectCode', 'yearId', 'folderId', 'examDate',
+            'examTime', 'timeZone', 'startsAt', 'venue', 'notes', 'createdAt',
+            'updatedAt'
+          ])
+          && d.keys().hasAll([
+            'title', 'subject', 'examDate', 'examTime', 'timeZone', 'startsAt',
+            'createdAt', 'updatedAt'
+          ])
+          && isNonEmptyString(d.title, 160)
+          && isNonEmptyString(d.subject, 80)
+          && optionalString(d, 'subjectCode', 40)
+          && optionalYearId(d)
+          && optionalResourceId(d, 'folderId')
+          && d.examDate is string
+          && d.examDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && d.examTime is string
+          && d.examTime.matches('^[0-9]{2}:[0-9]{2}$')
+          && d.timeZone == 'Asia/Kolkata'
+          && d.startsAt is timestamp
+          && optionalString(d, 'venue', 120)
+          && optionalString(d, 'notes', 500)
+          && d.createdAt is timestamp
+          && d.updatedAt is timestamp;
+      }
+
+      match /exams/{examId} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && isSafeDocId(examId)
+          && validExam(request.resource.data)
+          && isCreateTimestamp(request.resource.data, 'createdAt')
+          && isCreateTimestamp(request.resource.data, 'updatedAt');
+        allow update: if isOwner(uid)
+          && isSafeDocId(examId)
+          && validExam(request.resource.data)
+          && unchanged(request.resource.data, resource.data, 'createdAt')
+          && isCreateTimestamp(request.resource.data, 'updatedAt');
+      }
+
+      function validProgress(d, progressId) {
+        return d.keys().hasOnly([
+            'fileId', 'status', 'yearId', 'subject', 'createdAt', 'updatedAt'
+          ])
+          && d.keys().hasAll(['fileId', 'status', 'createdAt', 'updatedAt'])
+          && progressId == d.fileId
+          && isResourceId(d.fileId)
+          && d.status in ['opened', 'done']
+          && optionalYearId(d)
+          && optionalString(d, 'subject', 80)
+          && d.createdAt is timestamp
+          && d.updatedAt is timestamp;
+      }
+
+      match /progress/{progressId} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && validProgress(request.resource.data, progressId)
+          && isCreateTimestamp(request.resource.data, 'createdAt')
+          && isCreateTimestamp(request.resource.data, 'updatedAt');
+        allow update: if isOwner(uid)
+          && validProgress(request.resource.data, progressId)
+          && unchanged(request.resource.data, resource.data, 'createdAt')
+          && unchanged(request.resource.data, resource.data, 'fileId')
+          && isCreateTimestamp(request.resource.data, 'updatedAt');
+      }
+
+      function validPracticeSession(d) {
+        return d.keys().hasOnly([
+            'mode', 'fileId', 'title', 'yearId', 'subject', 'startedAt',
+            'endedAt', 'durationSec', 'plannedDurationSec', 'selfScore',
+            'selfScoreMax', 'selfAssessment', 'status', 'createdAt', 'updatedAt'
+          ])
+          && d.keys().hasAll([
+            'mode', 'fileId', 'title', 'startedAt', 'status', 'createdAt', 'updatedAt'
+          ])
+          && d.mode == 'pdf'
+          && isResourceId(d.fileId)
+          && isNonEmptyString(d.title, 300)
+          && optionalYearId(d)
+          && optionalString(d, 'subject', 80)
+          && d.startedAt is timestamp
+          && (!('endedAt' in d) || d.endedAt == null || d.endedAt is timestamp)
+          && (!('durationSec' in d) || d.durationSec == null
+              || (d.durationSec is int && d.durationSec >= 0 && d.durationSec <= 86400))
+          && (!('plannedDurationSec' in d) || d.plannedDurationSec == null
+              || (d.plannedDurationSec is int && d.plannedDurationSec >= 60
+                  && d.plannedDurationSec <= 86400))
+          && (!('selfScore' in d) || d.selfScore == null
+              || (d.selfScore is number && d.selfScore >= 0 && d.selfScore <= 1000))
+          && (!('selfScoreMax' in d) || d.selfScoreMax == null
+              || (d.selfScoreMax is number && d.selfScoreMax >= 0 && d.selfScoreMax <= 1000))
+          && (!('selfAssessment' in d) || d.selfAssessment == null
+              || d.selfAssessment in ['incomplete', 'partial', 'completed'])
+          && d.status in ['in-progress', 'completed', 'abandoned']
+          && d.createdAt is timestamp
+          && d.updatedAt is timestamp;
+      }
+
+      match /practiceSessions/{sessionId} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && isSafeDocId(sessionId)
+          && validPracticeSession(request.resource.data)
+          && isCreateTimestamp(request.resource.data, 'createdAt')
+          && isCreateTimestamp(request.resource.data, 'updatedAt');
+        allow update: if isOwner(uid)
+          && isSafeDocId(sessionId)
+          && validPracticeSession(request.resource.data)
+          && unchanged(request.resource.data, resource.data, 'createdAt')
+          && unchanged(request.resource.data, resource.data, 'fileId')
+          && unchanged(request.resource.data, resource.data, 'mode')
+          && unchanged(request.resource.data, resource.data, 'startedAt')
+          && (resource.data.status == 'in-progress'
+              || request.resource.data.status == resource.data.status)
+          && isCreateTimestamp(request.resource.data, 'updatedAt');
+      }
+
+      function validActivity(d, activityId) {
+        return d.keys().hasOnly([
+            'fileId', 'title', 'action', 'groupId', 'folderId',
+            'yearId', 'subject', 'viewedAt', 'createdAt', 'updatedAt'
+          ])
+          && d.keys().hasAll([
+            'fileId', 'title', 'action', 'viewedAt', 'createdAt', 'updatedAt'
+          ])
+          && activityId == d.fileId
+          && isResourceId(d.fileId)
+          && isNonEmptyString(d.title, 300)
+          && d.action in ['view', 'open', 'download']
+          && optionalString(d, 'groupId', 40)
+          && optionalResourceId(d, 'folderId')
+          && optionalYearId(d)
+          && optionalString(d, 'subject', 80)
+          && d.viewedAt is timestamp
+          && d.createdAt is timestamp
+          && d.updatedAt is timestamp;
+      }
+
+      match /activity/{activityId} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && validActivity(request.resource.data, activityId)
+          && isCreateTimestamp(request.resource.data, 'createdAt')
+          && isCreateTimestamp(request.resource.data, 'updatedAt')
+          && isCreateTimestamp(request.resource.data, 'viewedAt');
+        allow update: if isOwner(uid)
+          && validActivity(request.resource.data, activityId)
+          && unchanged(request.resource.data, resource.data, 'createdAt')
+          && unchanged(request.resource.data, resource.data, 'fileId')
+          && isCreateTimestamp(request.resource.data, 'updatedAt')
+          && isCreateTimestamp(request.resource.data, 'viewedAt');
+      }
     }
 
     // Everything else is denied by default.
