@@ -22,16 +22,13 @@ export default function Breadcrumbs() {
         const isHome = i === 0;
         const content = isHome ? (
           <>
-            <Home
-              size={14}
-              aria-hidden="true"
-              style={{ display: "inline", verticalAlign: "-2px" }}
-            />
+            <Home size={20} strokeWidth={2} aria-hidden="true" />
             <span className="sr-only">Home</span>
           </>
         ) : (
           crumb.label
         );
+        const crumbClass = "crumb" + (isHome ? " crumb-home" : "");
 
         return (
           <span
@@ -42,11 +39,11 @@ export default function Breadcrumbs() {
               <ChevronRight className="crumb-sep" size={14} aria-hidden="true" />
             ) : null}
             {crumb.current || !crumb.path ? (
-              <span className="crumb is-current" aria-current="page">
+              <span className={crumbClass + " is-current"} aria-current="page">
                 {content}
               </span>
             ) : (
-              <Link className="crumb" to={crumb.path}>
+              <Link className={crumbClass} to={crumb.path} title="Home">
                 {content}
               </Link>
             )}

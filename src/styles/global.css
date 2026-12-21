@@ -300,6 +300,35 @@ ul { margin: 0; padding: 0; list-style: none; }
 .crumb:hover { color: var(--ed-primary); }
 .crumb.is-current { color: var(--ed-ink); font-weight: 600; }
 .crumb-sep { color: var(--ed-muted); display: inline-flex; align-items: center; }
+.crumb-home {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--ed-primary) 28%, var(--color-border));
+  background: color-mix(in srgb, var(--color-card) 92%, transparent);
+  color: var(--ed-ink);
+  box-shadow: var(--shadow-sm);
+  transition: color var(--motion-fast), background var(--motion-fast), border-color var(--motion-fast), box-shadow var(--motion-fast), transform var(--motion-fast);
+}
+.crumb-home svg { display: block; }
+.crumb-home:hover {
+  color: var(--ed-primary);
+  border-color: var(--ed-primary);
+  background: var(--ed-primary-soft);
+  transform: translateY(-1px);
+}
+.crumb-home:focus-visible {
+  outline: 2px solid var(--ed-primary);
+  outline-offset: 2px;
+}
+.crumb-home.is-current {
+  color: var(--ed-primary);
+  background: var(--ed-primary-soft);
+  border-color: color-mix(in srgb, var(--ed-primary) 42%, var(--color-border));
+}
 
 /* --------------------------------------------------------------- Searchbar */
 .searchbar {
@@ -1303,6 +1332,17 @@ select:-webkit-autofill {
 :root[data-theme="dark"] .crumb,
 :root[data-theme="dark"] .crumb-sep { color: #c7cbe3; }
 :root[data-theme="dark"] .crumb.is-current { color: #fff; }
+:root[data-theme="dark"] .crumb-home {
+  color: #f3f4ff;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+:root[data-theme="dark"] .crumb-home:hover,
+:root[data-theme="dark"] .crumb-home.is-current {
+  color: #fff;
+  background: rgba(82, 95, 225, 0.28);
+  border-color: rgba(154, 163, 255, 0.55);
+}
 :root[data-theme="dark"] .hero-media-badge { background: #191d4f; border: 1px solid #34386a; }
 :root[data-theme="dark"] .hero-media-note { background: rgba(82,95,225,0.9); }
 :root[data-theme="dark"] .header-brand-mobile { color: #f3f4ff; }
