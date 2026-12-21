@@ -49,8 +49,12 @@ export function useMediaQuery(query) {
 
 export function SidebarProvider({ children }) {
   const [collapsed, setCollapsed] = useState(readCollapsed);
+  const [railOpen, setRailOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const isDesktop = useMediaQuery("(min-width: 1024px)");
+  const hoverRail = useMediaQuery(
+    "(min-width: 1024px) and (hover: hover) and (pointer: fine)"
+  );
 
   useEffect(() => {
     try {
@@ -65,33 +69,49 @@ export function SidebarProvider({ children }) {
     if (isDesktop) setMobileOpen(false);
   }, [isDesktop]);
 
+  useEffect(() => {
+    if (!hoverRail) setRailOpen(false);
+  }, [hoverRail]);
+
   const toggleCollapsed = useCallback(() => setCollapsed((v) => !v), []);
-  const expand = useCallback(() => setCollapsed(false), []);
+  const expand = useCallback(() => {
+    setCollapsed(false);
+    setRailOpen(true);
+  }, []);
+  const openRail = useCallback(() => setRailOpen(true), []);
+  const closeRail = useCallback(() => setRailOpen(false), []);
   const openMobile = useCallback(() => setMobileOpen(true), []);
   const closeMobile = useCallback(() => setMobileOpen(false), []);
   const toggleMobile = useCallback(() => setMobileOpen((v) => !v), []);
 
-  // The collapsed (icon-only) presentation only applies on the desktop layout;
-  // the mobile drawer always shows full labels.
-  const isCollapsed = collapsed && isDesktop;
+  // Desktop pointer devices keep an icon rail until the cursor or keyboard
+  // focus is on the sidebar. Touch and narrow layouts keep the previous
+  // collapse preference and the mobile drawer.
+  const isCollapsed = isDesktop && (hoverRail ? !railOpen : collapsed);
 
   const value = useMemo(
     () => ({
       collapsed: isCollapsed,
+      hoverRail,
       mobileOpen,
       isDesktop,
       toggleCollapsed,
       expand,
+      openRail,
+      closeRail,
       openMobile,
       closeMobile,
       toggleMobile,
     }),
     [
       isCollapsed,
+      hoverRail,
       mobileOpen,
       isDesktop,
       toggleCollapsed,
       expand,
+      openRail,
+      closeRail,
       openMobile,
       closeMobile,
       toggleMobile,

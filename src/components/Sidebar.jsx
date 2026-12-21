@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   Award,
@@ -37,11 +37,15 @@ export default function Sidebar() {
   const { isAuthenticated } = useAuth();
   const {
     collapsed,
+    hoverRail,
     mobileOpen,
     closeMobile,
     toggleCollapsed,
     expand,
+    openRail,
+    closeRail,
   } = useSidebar();
+  const closeTimer = useRef(0);
 
   const subjectMatch = SUBJECT_PATH.exec(pathname);
   const activeFolderId = subjectMatch ? subjectMatch[2] : null;
@@ -87,6 +91,34 @@ export default function Sidebar() {
     window.addEventListener("keydown", handleEscape);
     return () => window.removeEventListener("keydown", handleEscape);
   }, [mobileOpen, closeMobile]);
+
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+
+  const cancelRailClose = () => {
+    window.clearTimeout(closeTimer.current);
+  };
+
+  const handleRailEnter = () => {
+    if (!hoverRail) return;
+    cancelRailClose();
+    openRail();
+  };
+
+  const handleRailLeave = (event) => {
+    if (!hoverRail) return;
+    // A mouse click leaves focus on the control, but the rail should still
+    // close when the pointer leaves. Keyboard focus keeps it open.
+    if (event.currentTarget.querySelector(":focus-visible")) return;
+    cancelRailClose();
+    closeTimer.current = window.setTimeout(() => closeRail(), 160);
+  };
+
+  const handleRailBlur = (event) => {
+    if (!hoverRail) return;
+    if (event.currentTarget.contains(event.relatedTarget)) return;
+    if (event.currentTarget.matches(":hover")) return;
+    closeRail();
+  };
   const toggleYear = (id) => {
     if (collapsed) {
       expand();
@@ -111,8 +143,16 @@ export default function Sidebar() {
 
       <aside
         id="primary-sidebar"
-        className={"sidebar" + (collapsed ? " is-collapsed" : "")}
+        className={
+          "sidebar" +
+          (collapsed ? " is-collapsed" : "") +
+          (hoverRail ? " is-hover-rail" : "")
+        }
         aria-label="Main navigation"
+        onMouseEnter={handleRailEnter}
+        onMouseLeave={handleRailLeave}
+        onFocusCapture={handleRailEnter}
+        onBlurCapture={handleRailBlur}
       >
         <div className="sidebar-brand">
           <Link className="sidebar-brand-inner" to="/" title={`${SITE.heading} · Home`}>
@@ -299,6 +339,7 @@ export default function Sidebar() {
             onClick={toggleCollapsed}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             aria-pressed={collapsed}
+            hidden={hoverRail}
           >
             {collapsed ? (
               <ChevronsRight size={18} aria-hidden="true" />

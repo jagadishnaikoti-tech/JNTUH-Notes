@@ -730,8 +730,18 @@
   margin-top: var(--space-sm);
 }
 
+.auth-side-link span {
+  opacity: 1;
+  max-width: 180px;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: opacity var(--sidebar-motion), max-width var(--sidebar-motion);
+}
+
 .sidebar.is-collapsed .auth-side-link span {
-  display: none;
+  opacity: 0;
+  max-width: 0;
+  pointer-events: none;
 }
 
 .sidebar.is-collapsed .auth-account {
@@ -739,8 +749,17 @@
   padding: 4px;
 }
 
+.auth-account-name {
+  opacity: 1;
+  max-width: 160px;
+  overflow: hidden;
+  transition: opacity var(--sidebar-motion), max-width var(--sidebar-motion);
+}
+
 .sidebar.is-collapsed .auth-account-name {
-  display: none;
+  opacity: 0;
+  max-width: 0;
+  pointer-events: none;
 }
 
 /* ------------------------------------------------------- Account page bits */
@@ -872,6 +891,9 @@
 @media (max-width: 1023.98px) {
   .sidebar.is-collapsed .auth-side-link span,
   .sidebar.is-collapsed .auth-account-name {
+    opacity: 1;
+    max-width: none;
+    pointer-events: auto;
     display: inline;
   }
 

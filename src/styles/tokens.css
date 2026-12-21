@@ -107,6 +107,7 @@
   --motion-fast: 180ms ease;
   --motion: 260ms ease;
   --motion-slow: 400ms ease;
+  --sidebar-motion: 340ms cubic-bezier(0.22, 1, 0.36, 1);
 
   /* ---- Layout --------------------------------------------------------- */
   --sidebar-width: 286px;
@@ -247,5 +248,6 @@
     --motion-fast: 0ms;
     --motion: 0ms;
     --motion-slow: 0ms;
+    --sidebar-motion: 0ms;
   }
 }
