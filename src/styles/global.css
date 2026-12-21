@@ -234,6 +234,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   opacity: 0;
   max-width: 0;
   max-height: 0;
+  margin: 0;
   padding-left: 0;
   padding-right: 0;
   pointer-events: none;
@@ -250,7 +251,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 .sidebar.is-hover-rail .sidebar-collapse { display: none; }
 .sidebar.is-collapsed .sidebar-brand { justify-content: center; padding-left: 0; padding-right: 0; }
-.sidebar.is-collapsed .sidebar-brand-inner { justify-content: center; flex: 0; }
+.sidebar.is-collapsed .sidebar-brand-inner { justify-content: center; flex: 0 0 auto; gap: 0; }
 .sidebar.is-collapsed .sb-item,
 .sidebar.is-collapsed .sb-group-toggle,
 .sidebar.is-collapsed .sidebar-collapse { justify-content: center; padding-left: 0; padding-right: 0; gap: 0; }
