@@ -19,7 +19,7 @@
         },
         {
           "key": "Referrer-Policy",
-          "value": "strict-origin-when-no-referrer"
+          "value": "strict-origin-when-cross-origin"
         }
       ]
     }
