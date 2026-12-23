@@ -60,7 +60,11 @@ export const LINKS = {
     "https://wa.me/?text=Hey,--I-found-this-LINK-It's-very-helpful-for-our-Exam-Preparation-\u{1F4CC}https://cselnr223.ccbp.tech/",
   feedback: "https://wa.link/4q29q4",
   updatePdfs: "https://wa.link/0zayru",
-  results: "https://jntuhresults.vercel.app/academicresult",
+  // Official JNTUH results portal (replaces the previous unofficial mirror).
+  results: "https://results3.jntuh.ac.in/login",
+  resultsHome: "https://results3.jntuh.ac.in/",
+  resultsRegister: "https://results3.jntuh.ac.in/register",
+  resultsForgotPassword: "https://results3.jntuh.ac.in/forgot-password",
   authorProfile: "https://linktr.ee/faith_enhancer",
   guaranteeQns: "https://jntuhiq.com/",
   cseBot: "http://t.me/CSE_Helper_bot",

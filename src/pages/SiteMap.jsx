@@ -208,10 +208,10 @@ function buildSections() {
     items: [
       { label: "Privacy Policy", to: "/privacy-policy", meta: "Policy" },
       { label: "Terms & Conditions", to: "/terms-and-conditions", meta: "Policy" },
+      { label: "Check Results", to: "/results", meta: "Official JNTUH results guide" },
       { label: "Give us Feedback", href: LINKS.feedback, external: true, meta: "WhatsApp" },
       { label: "Update Pdfs", href: LINKS.updatePdfs, external: true, meta: "Contribute material" },
       { label: "CSE Pdfs bot", href: LINKS.cseBot, external: true, meta: "Telegram bot" },
-      { label: "Check Results", href: LINKS.results, external: true, meta: "JNTUH results portal" },
     ],
   });
 

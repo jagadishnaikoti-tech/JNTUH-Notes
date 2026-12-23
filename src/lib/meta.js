@@ -27,6 +27,8 @@ export function describeRoute(pathname) {
       return { kind: "years", path };
     case "/code":
       return { kind: "code", path };
+    case "/results":
+      return { kind: "results", path };
     case "/search":
       return { kind: "search", path };
     case "/sitemaps":

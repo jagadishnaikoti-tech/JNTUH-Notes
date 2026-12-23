@@ -183,6 +183,11 @@ export function seoFor(desc) {
       description =
         "Coding notes, roadmaps, interview preparation, internship, project and placement resources collected for JNTUH B.Tech CSE & AIML students.";
       break;
+    case "results":
+      title = "JNTUH Examination Results | Official Results Portal Guide";
+      description =
+        "Check JNTUH examination results using the official JNTUH results portal. Find the official login, registration and password recovery links with clear student instructions.";
+      break;
     case "search":
       title = "Search JNTUH Study Material | JNTUH Notes";
       description =
@@ -300,6 +305,8 @@ export function buildCrumbs(desc) {
       return [home, { label: "Select Year", path: "/years", current: true }];
     case "code":
       return [home, { label: "Learn Code", path: "/code", current: true }];
+    case "results":
+      return [home, { label: "Check Results", path: "/results", current: true }];
     case "search":
       return [home, { label: "Search", path: "/search", current: true }];
     case "sitemaps":

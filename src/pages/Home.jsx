@@ -49,9 +49,10 @@ const QUICK_LINKS = [
   },
   {
     label: "Check Results",
-    desc: "JNTUH academic results portal.",
-    href: LINKS.results,
+    desc: "Official JNTUH results portal and instructions.",
+    href: "/results",
     icon: Trophy,
+    internal: true,
   },
   {
     label: "Learn Code",

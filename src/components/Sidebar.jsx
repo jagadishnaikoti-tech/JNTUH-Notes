@@ -14,6 +14,7 @@ import {
   LayoutDashboard,
   Map as MapIcon,
   Search,
+  Trophy,
   X,
 } from "lucide-react";
 import { CODE_LINKS, LINKS, SITE, YEARS } from "../data/site.js";
@@ -30,6 +31,7 @@ const NAV = {
   years: { to: "/years", label: "Select Year", icon: GraduationCap },
   code: { to: "/code", label: "Learn Code", icon: Code2 },
   search: { to: "/search", label: "Search", icon: Search },
+  results: { to: "/results", label: "Check Results", icon: Trophy },
 };
 
 export default function Sidebar() {
@@ -288,6 +290,14 @@ export default function Sidebar() {
           })}
 
           <p className="sidebar-section-label">More</p>
+
+          <SidebarItem
+            to={NAV.results.to}
+            label={NAV.results.label}
+            icon={NAV.results.icon}
+            active={pathname === "/results"}
+            collapsed={collapsed}
+          />
 
           <SidebarItem
             href={LINKS.guaranteeQns}

@@ -18,6 +18,7 @@ import LearnCode from "./pages/LearnCode.jsx";
 import SubjectPage from "./pages/SubjectPage.jsx";
 import SearchPage from "./pages/SearchPage.jsx";
 import QuestionsPage from "./pages/QuestionsPage.jsx";
+import ResultsPage from "./pages/ResultsPage.jsx";
 import PrivacyPolicy from "./pages/PrivacyPolicy.jsx";
 import TermsConditions from "./pages/TermsConditions.jsx";
 import SiteMap from "./pages/SiteMap.jsx";
@@ -111,6 +112,7 @@ export default function App() {
                 <Route path="/subject/:groupId/:folderId" element={<SubjectPage />} />
                 <Route path="/search" element={<SearchPage />} />
                 <Route path="/questions/:category" element={<QuestionsPage />} />
+                <Route path="/results" element={<ResultsPage />} />
                 <Route path="/signin" element={<SignIn />} />
                 <Route path="/signup" element={<SignUp />} />
                 <Route path="/forgot-password" element={<ForgotPassword />} />

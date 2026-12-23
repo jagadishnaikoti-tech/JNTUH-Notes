@@ -167,10 +167,10 @@ export default function Footer() {
               </a>
             </li>
             <li>
-              <a href={LINKS.results} target="_blank" rel="noopener noreferrer">
+              <Link to="/results">
                 <Trophy size={15} aria-hidden="true" />
                 Check Results
-              </a>
+              </Link>
             </li>
           </ul>
         </nav>
