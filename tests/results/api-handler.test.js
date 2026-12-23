@@ -36,6 +36,19 @@ test('API handler rejects non-POST methods except GET/OPTIONS', async () => {
   assert.equal(json.error.code, 'METHOD_NOT_ALLOWED');
 });
 
+test('API handler OPTIONS returns 204 with security/preflight headers', async () => {
+  const req = makeReq({ method: 'OPTIONS' });
+  const res = makeRes();
+  await handler(req, res);
+  assert.equal(res.statusCode, 204);
+  assert.equal(res.headers['cache-control'], 'no-store');
+  assert.equal(res.headers['x-content-type-options'], 'nosniff');
+  assert.equal(res.headers['access-control-allow-methods'], 'POST, OPTIONS');
+  assert.equal(res.headers['access-control-allow-headers'], 'Content-Type');
+  assert.equal(res.body, '');
+  assert.equal(res.headers['content-type'], undefined);
+});
+
 test('API handler validates hall ticket input', async () => {
   const req = makeReq({ method: 'POST', body: { hallTicket: 'BAD!@#' } });
   const res = makeRes();
