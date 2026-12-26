@@ -135,6 +135,7 @@ export default function TermsConditions() {
           For questions about these terms or about a linked document, use the{" "}
           <a href={LINKS.feedback} target="_blank" rel="noopener noreferrer">
             feedback channel
+            <span className="sr-only"> (opens in new tab)</span>
           </a>
           . See also our{" "}
           <Link to="/privacy-policy">Privacy Policy</Link>.

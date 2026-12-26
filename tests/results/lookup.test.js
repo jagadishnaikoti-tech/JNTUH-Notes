@@ -95,3 +95,30 @@ test('mock provider propagates fixture semester requiredCredits for DEMO22ECE007
   assert.equal(res.summary.cgpa, 7.63);
   assert.equal(res.backlogs.totalBacklogs, 1);
 });
+
+test('lookupResults not_found distinguishes missing demo ticket vs non-demo ticket (genuine source not integrated)', () => {
+  const demoMissing = lookupResults({ hallTicket: 'DEMO00NONE00' });
+  assert.equal(demoMissing.status, 'not_found');
+  assert.equal(demoMissing.error.code, 'RESULT_NOT_FOUND');
+  assert.match(demoMissing.error.message, /demonstration result/i);
+  assert.equal(demoMissing.source.genuineSourceIntegrated, false);
+  assert.equal(demoMissing.source.verificationStatus, 'demo_fixture');
+  assert.equal(demoMissing.sourceStatus.authorizedSourceStatus, 'NOT_INTEGRATED');
+
+  const realLooking = lookupResults({ hallTicket: '20JNT1A0501' });
+  assert.equal(realLooking.status, 'not_found');
+  assert.equal(realLooking.error.code, 'RESULT_NOT_FOUND');
+  assert.match(realLooking.error.message, /Genuine JNTUH result source is not integrated/i);
+  assert.equal(realLooking.source.isDemo, true);
+  assert.equal(realLooking.source.genuineSourceIntegrated, false);
+});
+
+test('getLookupMeta exposes honest genuine-source status', () => {
+  const meta = getLookupMeta();
+  assert.equal(meta.genuineSourceIntegrated, false);
+  assert.equal(meta.authorizedSourceStatus, 'NOT_INTEGRATED');
+  assert.equal(meta.dataIntegrity.demoOnly, true);
+  assert.equal(meta.dataIntegrity.genuineResultsAvailable, false);
+  assert.match(meta.disclaimer, /Genuine JNTUH source is not integrated/i);
+});
+

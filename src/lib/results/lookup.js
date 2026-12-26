@@ -39,7 +39,29 @@ export function lookupResults(input, options = {}) {
   }
 
   // Mock-only lookup. No network calls, no persistence.
-  return lookupMockResult(validation.hallTicket, { requestId });
+  const result = lookupMockResult(validation.hallTicket, { requestId });
+  if (result && result.status === "not_found") {
+    const isDemoTicket = validation.hallTicket.startsWith("DEMO");
+    return {
+      ...result,
+      error: {
+        code: "RESULT_NOT_FOUND",
+        message: isDemoTicket
+          ? "No demonstration result found for the entered demo hall ticket."
+          : "Genuine JNTUH result source is not integrated. Only fictional demo hall tickets are supported.",
+      },
+      warnings: [
+        ...(Array.isArray(result.warnings) ? result.warnings : []),
+        "Genuine source status: NOT_INTEGRATED. No live JNTUH lookup was attempted.",
+      ],
+      sourceStatus: {
+        genuineSourceIntegrated: false,
+        authorizedSourceStatus: "NOT_INTEGRATED",
+        lookupMode: "demo_fixture_only",
+      },
+    };
+  }
+  return result;
 }
 
 export function getLookupMeta() {
@@ -48,9 +70,16 @@ export function getLookupMeta() {
     provider: "mock",
     mode: "mock",
     liveLookupEnabled: false,
+    genuineSourceIntegrated: false,
+    authorizedSourceStatus: "NOT_INTEGRATED",
     officialPortal: OFFICIAL_RESULTS_PORTAL,
     availableDemoHallTickets: listDemoHallTickets(),
+    dataIntegrity: {
+      demoOnly: true,
+      genuineResultsAvailable: false,
+      verificationStatus: "demo_fixture",
+    },
     disclaimer:
-      "DEMONSTRATION DATA: Mock provider only. No live JNTUH requests, no real student data.",
+      "DEMONSTRATION DATA: Mock provider only. No live JNTUH requests, no real student data. Genuine JNTUH source is not integrated.",
   };
 }

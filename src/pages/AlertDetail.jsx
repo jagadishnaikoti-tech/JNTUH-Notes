@@ -176,6 +176,7 @@ export default function AlertDetail() {
             >
               <ExternalLink size={15} aria-hidden="true" />
               Open official source
+              <span className="sr-only"> (opens in new tab)</span>
             </a>
           </div>
         ) : null}

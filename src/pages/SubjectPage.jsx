@@ -89,6 +89,7 @@ export default function SubjectPage() {
           Original folder:{" "}
           <a href={resource.url} target="_blank" rel="noopener noreferrer">
             {resource.url}
+            <span className="sr-only"> (opens in new tab)</span>
           </a>
         </p>
 
@@ -101,6 +102,7 @@ export default function SubjectPage() {
           >
             <FolderOpen size={17} aria-hidden="true" />
             Open folder on Google Drive
+            <span className="sr-only"> (opens in new tab)</span>
           </a>
           <Link className="btn btn-ghost" to={ctx.back}>
             <ArrowLeft size={16} aria-hidden="true" />

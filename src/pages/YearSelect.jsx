@@ -77,6 +77,7 @@ export default function YearSelect() {
                 Guaranteed questions to revise.
               </span>
             </span>
+            <span className="sr-only"> (opens in new tab)</span>
           </a>
 
           <a
@@ -94,6 +95,7 @@ export default function YearSelect() {
                 Additional PDFs on Telegram.
               </span>
             </span>
+            <span className="sr-only"> (opens in new tab)</span>
           </a>
         </div>
       </section>
@@ -116,6 +118,7 @@ export default function YearSelect() {
           >
             <FolderOpen size={16} aria-hidden="true" />
             R18 pdf's
+            <span className="sr-only"> (opens in new tab)</span>
           </a>
           <a
             className="chip"
@@ -125,6 +128,7 @@ export default function YearSelect() {
           >
             <FolderOpen size={16} aria-hidden="true" />
             R22 Syllabus Copy CSE &amp; AIML
+            <span className="sr-only"> (opens in new tab)</span>
           </a>
         </div>
       </section>

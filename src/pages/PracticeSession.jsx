@@ -204,6 +204,7 @@ export default function PracticeSession() {
                       data-doc-action="open"
                     >
                       Open PDF
+                      <span className="sr-only"> (opens in new tab)</span>
                     </a>
                   ) : null}
                   {catalogFile?.downloadUrl || catalogFile?.url ? (

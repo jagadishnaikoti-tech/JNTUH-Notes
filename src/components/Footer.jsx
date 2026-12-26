@@ -107,12 +107,14 @@ export default function Footer() {
               >
                 <ClipboardList size={15} aria-hidden="true" />
                 R22 Syllabus Copy
+                <span className="sr-only"> (opens in new tab)</span>
               </a>
             </li>
             <li>
               <a href={LINKS.r18} target="_blank" rel="noopener noreferrer">
                 <FolderOpen size={15} aria-hidden="true" />
                 R18 pdf&apos;s
+                <span className="sr-only"> (opens in new tab)</span>
               </a>
             </li>
           </ul>
@@ -140,6 +142,7 @@ export default function Footer() {
               >
                 <Target size={15} aria-hidden="true" />
                 Guaranteed Questions tool
+                <span className="sr-only"> (opens in new tab)</span>
               </a>
             </li>
           </ul>
@@ -152,18 +155,21 @@ export default function Footer() {
               <a href={LINKS.feedback} target="_blank" rel="noopener noreferrer">
                 <MessageSquare size={15} aria-hidden="true" />
                 Give us Feedback
+                <span className="sr-only"> (opens in new tab)</span>
               </a>
             </li>
             <li>
               <a href={LINKS.updatePdfs} target="_blank" rel="noopener noreferrer">
                 <Upload size={15} aria-hidden="true" />
                 Update Pdfs
+                <span className="sr-only"> (opens in new tab)</span>
               </a>
             </li>
             <li>
               <a href={LINKS.cseBot} target="_blank" rel="noopener noreferrer">
                 <Bot size={15} aria-hidden="true" />
                 CSE Pdfs bot
+                <span className="sr-only"> (opens in new tab)</span>
               </a>
             </li>
             <li>

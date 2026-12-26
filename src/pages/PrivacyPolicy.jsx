@@ -316,6 +316,7 @@ export default function PrivacyPolicy() {
           Feedback:{" "}
           <a href={LINKS.feedback} target="_blank" rel="noopener noreferrer">
             contact us on WhatsApp
+            <span className="sr-only"> (opens in new tab)</span>
           </a>
           .
         </p>

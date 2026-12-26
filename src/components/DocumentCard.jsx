@@ -75,6 +75,7 @@ export default function DocumentCard({
         >
           <ExternalLink size={15} aria-hidden="true" />
           Open
+          <span className="sr-only"> (opens in new tab)</span>
         </a>
         <AuthDownloadLink
           className="btn btn-ghost btn-sm"

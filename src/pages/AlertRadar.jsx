@@ -98,6 +98,7 @@ function AlertCard({ alert }) {
           >
             <ExternalLink size={15} aria-hidden="true" />
             Official source
+            <span className="sr-only"> (opens in new tab)</span>
           </a>
         ) : null}
       </div>

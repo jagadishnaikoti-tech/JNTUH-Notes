@@ -549,6 +549,42 @@ service cloud.firestore {
       }
     }
 
+    // ---- Academic Results Engine (server-only) -------------------------------
+    // Student academic records are sensitive. All client reads/writes are denied.
+    // Server-side access uses Firebase Admin SDK (which bypasses client security rules).
+    // Do not add public/client access to these collections.
+    match /resultStudents/{id} {
+      allow read, write: if false;
+    }
+
+    match /resultExamSessions/{id} {
+      allow read, write: if false;
+    }
+
+    match /resultSubjects/{id} {
+      allow read, write: if false;
+    }
+
+    match /resultAttempts/{id} {
+      allow read, write: if false;
+    }
+
+    match /resultImports/{id} {
+      allow read, write: if false;
+    }
+
+    match /resultImportJobs/{id} {
+      allow read, write: if false;
+
+      match /chunks/{chunkId} {
+        allow read, write: if false;
+      }
+    }
+
+    match /resultImportRateLimits/{id} {
+      allow read, write: if false;
+    }
+
     // Everything else is denied by default.
   }
 }

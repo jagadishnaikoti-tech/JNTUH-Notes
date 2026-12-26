@@ -1,4 +1,4 @@
-node_modules
+﻿node_modules
 dist
 dist-ssr
 *.local
@@ -8,7 +8,18 @@ __pycache__/
 *.py[cod]
 tools/*.json.bak
 
+# Environment files (keep non-secret templates only; never commit secrets).
+.env
+.env.*
+!.env.example
+!.env.test.example
+
 # Firebase Admin SDK service-account keys must never be committed.
 serviceAccount*.json
 *firebase-adminsdk*.json
 .firebase/
+# Additional secret/key files (never commit).
+*.pem
+*.p12
+*.key
+*service-account*.json

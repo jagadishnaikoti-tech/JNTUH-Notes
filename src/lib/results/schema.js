@@ -46,6 +46,8 @@ export function makeResponseBase({ status, requestId, hallTicket, mode = "mock" 
       officialPortal: OFFICIAL_RESULTS_PORTAL,
       disclaimer: DEMO_DISCLAIMER,
       isDemo: true,
+      genuineSourceIntegrated: false,
+      verificationStatus: "demo_fixture",
     },
     input: {
       hallTicketMasked: maskHallTicket(hallTicket),

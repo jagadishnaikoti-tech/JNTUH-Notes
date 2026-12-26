@@ -4,6 +4,27 @@ import { ExternalLink, Loader2, TriangleAlert, X } from "lucide-react";
 import AuthDownloadLink from "./AuthDownloadLink.jsx";
 import BookmarkButton from "./BookmarkButton.jsx";
 
+const FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled]):not([type="hidden"])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(",");
+
+function getFocusableElements(container) {
+  if (!container) return [];
+  return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter((el) => {
+    if (!(el instanceof HTMLElement)) return false;
+    if (el.hasAttribute("disabled") || el.getAttribute("aria-hidden") === "true") return false;
+    if (el.hidden || el.closest("[hidden]")) return false;
+    const style = window.getComputedStyle(el);
+    if (style.display === "none" || style.visibility === "hidden") return false;
+    return el.getClientRects().length > 0;
+  });
+}
+
 /**
  * In-app PDF/document preview as a centered modal. Files live on Google Drive
  * (`/file/d/<id>/preview` embed). Open/Download keep the original Drive URLs.
@@ -11,8 +32,32 @@ import BookmarkButton from "./BookmarkButton.jsx";
  */
 export default function PdfViewer({ file, onClose }) {
   const closeRef = useRef(null);
+  const dialogRef = useRef(null);
+  const restoreFocusRef = useRef(null);
+  const onCloseRef = useRef(onClose);
   const titleId = useId();
   const [frameState, setFrameState] = useState("loading"); // loading | ready | error
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!file) return undefined;
+    if (!restoreFocusRef.current) {
+      restoreFocusRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    }
+    return () => {
+      const target = restoreFocusRef.current;
+      restoreFocusRef.current = null;
+      if (target && typeof target.focus === "function" && document.contains(target)) {
+        window.setTimeout(() => {
+          if (document.contains(target)) target.focus();
+        }, 0);
+      }
+    };
+  }, [file]);
 
   useEffect(() => {
     if (!file) return undefined;
@@ -23,14 +68,49 @@ export default function PdfViewer({ file, onClose }) {
     document.body.style.overflow = "hidden";
 
     // Defer focus so the portal node is attached.
-    const focusTimer = window.setTimeout(() => closeRef.current?.focus(), 0);
+    const focusTimer = window.setTimeout(() => {
+      const dialog = dialogRef.current;
+      const active = document.activeElement;
+      if (dialog && active && dialog.contains(active)) return;
+      const focusables = getFocusableElements(dialog);
+      (focusables[0] || closeRef.current || dialog)?.focus?.();
+    }, 0);
 
     const onKey = (e) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        onClose();
+        onCloseRef.current?.();
+        return;
+      }
+      if (e.key !== "Tab") return;
+
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      const focusables = getFocusableElements(dialog);
+      if (focusables.length === 0) {
+        e.preventDefault();
+        dialog.focus?.();
+        return;
+      }
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+
+      if (e.shiftKey) {
+        if (active === first || !dialog.contains(active)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (active === last) {
+        e.preventDefault();
+        first.focus();
+      } else if (!dialog.contains(active)) {
+        e.preventDefault();
+        first.focus();
       }
     };
+
     document.addEventListener("keydown", onKey);
 
     return () => {
@@ -38,7 +118,7 @@ export default function PdfViewer({ file, onClose }) {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
     };
-  }, [file, onClose]);
+  }, [file]);
 
   if (!file) return null;
 
@@ -69,6 +149,8 @@ export default function PdfViewer({ file, onClose }) {
         aria-labelledby={titleId}
         aria-busy={frameState === "loading"}
         onMouseDown={(e) => e.stopPropagation()}
+        ref={dialogRef}
+        tabIndex={-1}
       >
         <div className="viewer-head">
           <span className="viewer-title" id={titleId} title={title}>
@@ -84,6 +166,7 @@ export default function PdfViewer({ file, onClose }) {
             >
               <ExternalLink size={15} aria-hidden="true" />
               Open PDF
+              <span className="sr-only"> (opens in new tab)</span>
             </a>
             <AuthDownloadLink
               href={downloadUrl}
@@ -127,6 +210,7 @@ export default function PdfViewer({ file, onClose }) {
                       data-doc-action="open"
                     >
                       Open PDF
+                      <span className="sr-only"> (opens in new tab)</span>
                     </a>{" "}
                     instead.
                   </>
@@ -152,6 +236,7 @@ export default function PdfViewer({ file, onClose }) {
               Preview requires JavaScript.{" "}
               <a href={openUrl} target="_blank" rel="noopener noreferrer">
                 Open PDF
+                <span className="sr-only"> (opens in new tab)</span>
               </a>
               .
             </p>

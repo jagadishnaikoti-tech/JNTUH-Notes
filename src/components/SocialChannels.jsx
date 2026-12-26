@@ -40,7 +40,7 @@ export default function SocialChannels({ variant = "footer" }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 title={ch.name || label}
-                aria-label={ch.name || label}
+                aria-label={`${ch.name || label} (opens in new tab)`}
               >
                 <Icon size={16} aria-hidden="true" />
               </a>
@@ -62,6 +62,7 @@ export default function SocialChannels({ variant = "footer" }) {
               <a href={ch.url} target="_blank" rel="noopener noreferrer">
                 <Icon size={15} aria-hidden="true" />
                 {ch.name || label}
+                <span className="sr-only"> (opens in new tab)</span>
               </a>
             </li>
           );

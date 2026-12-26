@@ -141,6 +141,7 @@ const ResultRow = memo(function ResultRow({
           data-doc-action="open"
         >
           {inner}
+          <span className="sr-only"> (opens in new tab)</span>
         </a>
       )}
 

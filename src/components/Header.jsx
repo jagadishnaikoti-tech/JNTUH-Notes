@@ -11,6 +11,7 @@ export default function Header() {
 
   return (
     <header className="app-header">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <div className="header-inner">
         <button
           type="button"

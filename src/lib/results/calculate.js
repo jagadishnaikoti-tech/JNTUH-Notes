@@ -38,6 +38,11 @@ export function getGradePointMap(regulation) {
   return GRADE_POINT_MAPS[regulation] || GRADE_POINT_MAPS.R18;
 }
 
+function resolveMap(regulation = "R18", gradePointMap = null) {
+  if (gradePointMap && typeof gradePointMap === "object" && gradePointMap.grades) return gradePointMap;
+  return getGradePointMap(regulation);
+}
+
 export function normalizeGrade(grade) {
   if (grade == null) return null;
   const g = String(grade).trim();
@@ -46,44 +51,59 @@ export function normalizeGrade(grade) {
   return g;
 }
 
-export function gradePointFor(grade, regulation = "R18") {
+export function gradePointFor(grade, regulation = "R18", gradePointMap = null) {
   const g = normalizeGrade(grade);
   if (!g) return null;
-  const map = getGradePointMap(regulation);
+  const map = resolveMap(regulation, gradePointMap);
   return Object.prototype.hasOwnProperty.call(map.grades, g) ? map.grades[g] : null;
 }
 
-export function isPassGrade(grade, regulation = "R18") {
+export function isPassGrade(grade, regulation = "R18", gradePointMap = null) {
   const g = normalizeGrade(grade);
   if (!g) return false;
-  return getGradePointMap(regulation).passGrades.includes(g);
+  return resolveMap(regulation, gradePointMap).passGrades.includes(g);
 }
 
 function round2(n) {
   return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 }
 
-function toCredits(value) {
-  const n = Number(value);
-  return Number.isFinite(n) && n >= 0 ? n : 0;
+function parseCredits(value) {
+  if (value === null || value === undefined || value === "") return null;
+  if (typeof value === "number") {
+    return Number.isFinite(value) && value >= 0 ? value : null;
+  }
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!trimmed) return null;
+    if (!/^-?\d+(\.\d+)?$/.test(trimmed)) return null;
+    const n = Number(trimmed);
+    return Number.isFinite(n) && n >= 0 ? n : null;
+  }
+  return null;
 }
 
-export function bestAttemptPerSubject(attempts, regulation = "R18") {
+function toCredits(value) {
+  const parsed = parseCredits(value);
+  return parsed == null ? 0 : parsed;
+}
+
+export function bestAttemptPerSubject(attempts, regulation = "R18", gradePointMap = null) {
   // attempts: [{subjectCode, credits, grade, attemptNumber, examType, ...}]
   const best = new Map();
   for (const attempt of attempts || []) {
     const code = String(attempt.subjectCode || "").trim();
     if (!code) continue;
-    const gp = gradePointFor(attempt.grade, regulation);
+    const gp = gradePointFor(attempt.grade, regulation, gradePointMap);
     const current = best.get(code);
     if (!current) {
       best.set(code, attempt);
       continue;
     }
-    const currentGp = gradePointFor(current.grade, regulation);
+    const currentGp = gradePointFor(current.grade, regulation, gradePointMap);
     // Prefer passing over fail/absent; then higher grade points; then later attempt.
-    const currentPass = isPassGrade(current.grade, regulation) ? 1 : 0;
-    const nextPass = isPassGrade(attempt.grade, regulation) ? 1 : 0;
+    const currentPass = isPassGrade(current.grade, regulation, gradePointMap) ? 1 : 0;
+    const nextPass = isPassGrade(attempt.grade, regulation, gradePointMap) ? 1 : 0;
     if (nextPass > currentPass) {
       best.set(code, attempt);
       continue;
@@ -101,7 +121,7 @@ export function bestAttemptPerSubject(attempts, regulation = "R18") {
   return Array.from(best.values());
 }
 
-export function calculateSGPA(subjects, regulation = "R18") {
+export function calculateSGPA(subjects, regulation = "R18", gradePointMap = null) {
   const rows = (subjects || []).filter((s) => s && String(s.subjectCode || "").trim());
   if (rows.length === 0) {
     return { sgpa: null, creditsRegistered: 0, creditsEarned: 0, status: "unknown", method: "computed_best_attempt" };
@@ -114,15 +134,19 @@ export function calculateSGPA(subjects, regulation = "R18") {
   let hasFail = false;
 
   for (const s of rows) {
-    const credits = toCredits(s.credits);
-    const gp = gradePointFor(s.grade, regulation);
+    const credits = parseCredits(s.credits);
+    const gp = gradePointFor(s.grade, regulation, gradePointMap);
+    if (credits == null) {
+      hasIncomplete = true;
+      continue;
+    }
     creditsRegistered += credits;
     if (gp == null) {
       hasIncomplete = true;
       continue;
     }
     weighted += credits * gp;
-    if (isPassGrade(s.grade, regulation)) {
+    if (isPassGrade(s.grade, regulation, gradePointMap)) {
       creditsEarned += credits;
     } else {
       hasFail = true;
@@ -148,19 +172,19 @@ export function calculateSGPA(subjects, regulation = "R18") {
   };
 }
 
-export function calculateCGPA(semesterResults, regulation = "R18") {
+export function calculateCGPA(semesterResults, regulation = "R18", gradePointMap = null) {
   const allBest = [];
   for (const sem of semesterResults || []) {
     const subjects = sem.subjects || sem.bestSubjects || sem.attempts || [];
     // If raw attempts were provided, pick best per subject within this semester.
     const normalized = (sem.subjects || sem.bestSubjects)
       ? subjects
-      : bestAttemptPerSubject(subjects, regulation);
+      : bestAttemptPerSubject(subjects, regulation, gradePointMap);
     for (const s of normalized) allBest.push({ ...s, semesterKey: sem.semesterKey });
   }
   // If we already normalized per-semester best attempts, this is idempotent; it also
   // safely collapses any duplicate subject codes across inputs.
-  const best = bestAttemptPerSubject(allBest, regulation);
+  const best = bestAttemptPerSubject(allBest, regulation, gradePointMap);
   if (best.length === 0) {
     return { cgpa: null, creditsRegistered: 0, creditsEarned: 0, method: "computed_best_attempt" };
   }
@@ -169,15 +193,19 @@ export function calculateCGPA(semesterResults, regulation = "R18") {
   let creditsEarned = 0;
   let hasIncomplete = false;
   for (const s of best) {
-    const credits = toCredits(s.credits);
-    const gp = gradePointFor(s.grade, regulation);
+    const credits = parseCredits(s.credits);
+    const gp = gradePointFor(s.grade, regulation, gradePointMap);
+    if (credits == null) {
+      hasIncomplete = true;
+      continue;
+    }
     creditsRegistered += credits;
     if (gp == null) {
       hasIncomplete = true;
       continue;
     }
     weighted += credits * gp;
-    if (isPassGrade(s.grade, regulation)) creditsEarned += credits;
+    if (isPassGrade(s.grade, regulation, gradePointMap)) creditsEarned += credits;
   }
   if (creditsRegistered === 0 || hasIncomplete) {
     return {
@@ -195,7 +223,7 @@ export function calculateCGPA(semesterResults, regulation = "R18") {
   };
 }
 
-export function buildBacklogReport(semesterResults, regulation = "R18") {
+export function buildBacklogReport(semesterResults, regulation = "R18", gradePointMap = null) {
   const semesters = [];
   let totalBacklogs = 0;
 
@@ -241,35 +269,43 @@ export function buildBacklogReport(semesterResults, regulation = "R18") {
   return { totalBacklogs, semesters };
 }
 
-export function buildCreditsReport(semesterResults, regulation = "R18", requiredCredits = null) {
+export function buildCreditsReport(semesterResults, regulation = "R18", requiredCredits = null, gradePointMap = null) {
   const bySemester = [];
   let earnedCredits = 0;
+  let hasInvalidCredits = false;
   for (const sem of semesterResults || []) {
     const best = bestAttemptPerSubject(sem.attempts || [], regulation);
     let semEarned = 0;
+    let semHasInvalid = false;
     for (const s of best) {
-      if (isPassGrade(s.grade, regulation)) semEarned += toCredits(s.credits);
+      const credits = parseCredits(s.credits);
+      if (credits == null) {
+        hasInvalidCredits = true;
+        semHasInvalid = true;
+        continue;
+      }
+      if (isPassGrade(s.grade, regulation, gradePointMap)) semEarned += credits;
     }
     semEarned = round2(semEarned);
     earnedCredits += semEarned;
     bySemester.push({
       semesterKey: sem.semesterKey,
       semesterName: sem.semesterName,
-      earnedCredits: semEarned,
+      earnedCredits: semHasInvalid ? null : semEarned,
       requiredCredits: sem.requiredCredits ?? null,
     });
   }
   earnedCredits = round2(earnedCredits);
-  const required = typeof requiredCredits === "number" ? requiredCredits : null;
-  const remainingCredits = required != null ? round2(Math.max(0, required - earnedCredits)) : null;
-  const percentComplete = required ? round2((earnedCredits / required) * 100) : null;
+  const required = typeof requiredCredits === "number" && Number.isFinite(requiredCredits) && requiredCredits >= 0 ? requiredCredits : null;
+  const remainingCredits = required != null && !hasInvalidCredits ? round2(Math.max(0, required - earnedCredits)) : null;
+  const percentComplete = required && !hasInvalidCredits ? round2((earnedCredits / required) * 100) : null;
   return {
     regulation,
     requiredCredits: required,
-    earnedCredits,
+    earnedCredits: hasInvalidCredits ? null : earnedCredits,
     remainingCredits,
     percentComplete,
     bySemester,
-    status: required == null ? "unknown" : remainingCredits === 0 ? "on_track" : "shortfall",
+    status: hasInvalidCredits ? "unknown" : required == null ? "unknown" : remainingCredits === 0 ? "on_track" : "shortfall",
   };
 }

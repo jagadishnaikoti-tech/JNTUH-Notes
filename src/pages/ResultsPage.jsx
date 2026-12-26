@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
   BadgeCheck,
@@ -90,12 +90,55 @@ function resultTone(result) {
   return "is-neutral";
 }
 
+const GRADE_LEGEND = [
+  { grade: "O", points: "10" },
+  { grade: "A+", points: "9" },
+  { grade: "A", points: "8" },
+  { grade: "B+", points: "7" },
+  { grade: "B", points: "6" },
+  { grade: "C", points: "5" },
+  { grade: "F", points: "0" },
+  { grade: "Ab/AB", points: "0" },
+];
+
+function getClearedAfterReexamMap(attempts) {
+  const bySubject = new Map();
+  for (const a of attempts || []) {
+    const code = String(a?.subjectCode || "").trim();
+    if (!code) continue;
+    const list = bySubject.get(code) || [];
+    list.push(a);
+    bySubject.set(code, list);
+  }
+  const cleared = new Map();
+  for (const [code, list] of bySubject.entries()) {
+    const ordered = [...list].sort((a, b) => (a.attemptNumber || 0) - (b.attemptNumber || 0));
+    const hadFailOrAbsent = ordered.some((a) => ["fail", "absent"].includes(String(a.result || "").toLowerCase()));
+    const passedAttempt = ordered.find((a) => String(a.result || "").toLowerCase() === "pass");
+    if (hadFailOrAbsent && passedAttempt) {
+      const firstFail = ordered.find((a) => ["fail", "absent"].includes(String(a.result || "").toLowerCase()));
+      if ((passedAttempt.attemptNumber || 0) > (firstFail?.attemptNumber || 0)) {
+        cleared.set(code, {
+          subjectCode: code,
+          subjectName: passedAttempt.subjectName || code,
+          passedAttemptNumber: passedAttempt.attemptNumber || null,
+          passedExamType: passedAttempt.examType || "",
+        });
+      }
+    }
+  }
+  return cleared;
+}
+
 export default function ResultsPage() {
   const [programme, setProgramme] = useState(PROGRAMMES[0]);
   const [hallTicket, setHallTicket] = useState("");
   const [loading, setLoading] = useState(false);
   const [lookupState, setLookupState] = useState({ status: "idle", data: null, error: "" });
   const [selectedSemesterKey, setSelectedSemesterKey] = useState("");
+  const resultHeadingRef = useRef(null);
+  const errorHeadingRef = useRef(null);
+  const activeLookupRef = useRef({ id: 0, controller: null });
 
   const result = lookupState.data;
   const semesters = result?.semesters || [];
@@ -103,10 +146,30 @@ export default function ResultsPage() {
     if (!semesters.length) return null;
     return semesters.find((s) => s.semesterKey === selectedSemesterKey) || semesters[0];
   }, [semesters, selectedSemesterKey]);
+  const clearedAfterReexam = useMemo(() => getClearedAfterReexamMap(result?.attempts || []), [result]);
+  const activeBacklogCodes = useMemo(() => {
+    const set = new Set();
+    for (const sem of result?.backlogs?.semesters || []) {
+      for (const sub of sem.subjects || []) set.add(String(sub.subjectCode || ""));
+    }
+    return set;
+  }, [result]);
+
+  useEffect(() => {
+    if (lookupState.status === "ok" || lookupState.status === "partial") {
+      resultHeadingRef.current?.focus();
+    } else if (["invalid_input", "not_found", "error"].includes(lookupState.status)) {
+      errorHeadingRef.current?.focus();
+    }
+  }, [lookupState.status]);
 
   async function runLookup(value) {
     const normalized = String(value || "").trim().toUpperCase();
     setHallTicket(normalized);
+    const requestId = activeLookupRef.current.id + 1;
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    activeLookupRef.current.controller?.abort();
+    activeLookupRef.current = { id: requestId, controller };
     setLoading(true);
     setLookupState({ status: "loading", data: null, error: "" });
     try {
@@ -114,8 +177,10 @@ export default function ResultsPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ hallTicket: normalized }),
+        signal: controller?.signal,
       });
       const data = await res.json().catch(() => null);
+      if (activeLookupRef.current.id !== requestId) return;
       if (!res.ok) {
         const status = data?.status || (res.status === 404 ? "not_found" : "error");
         setLookupState({
@@ -128,7 +193,8 @@ export default function ResultsPage() {
       }
       setLookupState({ status: data?.status || "ok", data, error: "" });
       setSelectedSemesterKey(data?.semesters?.[0]?.semesterKey || "");
-    } catch {
+    } catch (err) {
+      if (err?.name === "AbortError" || activeLookupRef.current.id !== requestId) return;
       setLookupState({
         status: "error",
         data: null,
@@ -136,7 +202,9 @@ export default function ResultsPage() {
       });
       setSelectedSemesterKey("");
     } finally {
-      setLoading(false);
+      if (activeLookupRef.current.id === requestId) {
+        setLoading(false);
+      }
     }
   }
 
@@ -158,7 +226,7 @@ export default function ResultsPage() {
       <section className="resources-hero">
         <div className="container">
           <span className="eyebrow">
-            <Landmark size={14} /> Official JNTUH Results
+            <Landmark size={14} aria-hidden="true" focusable="false" /> Official JNTUH Results
           </span>
           <div className="results-hero">
             <div className="results-hero-copy">
@@ -171,13 +239,13 @@ export default function ResultsPage() {
               </p>
               <div className="results-trust">
                 <span className="results-trust-pill">
-                  <ShieldCheck size={15} /> Official JNTUH links only
+                  <ShieldCheck size={15} aria-hidden="true" focusable="false" /> Official JNTUH links only
                 </span>
                 <span className="results-trust-pill">
-                  <BadgeCheck size={15} /> No JNTUH password collected
+                  <BadgeCheck size={15} aria-hidden="true" focusable="false" /> No JNTUH password collected
                 </span>
                 <span className="results-trust-pill">
-                  <BookOpenCheck size={15} /> Demo engine uses fictional data
+                  <BookOpenCheck size={15} aria-hidden="true" focusable="false" /> Demo engine uses fictional data
                 </span>
               </div>
             </div>
@@ -220,7 +288,8 @@ export default function ResultsPage() {
                 rel="noopener noreferrer"
               >
                 Continue to Official JNTUH Results
-                <ArrowUpRight size={18} />
+                <span className="sr-only"> (opens in new tab)</span>
+                <ArrowUpRight size={18} aria-hidden="true" focusable="false" />
               </a>
               <p className="results-cta-note">
                 Official site: <span className="results-domain">results3.jntuh.ac.in</span>
@@ -243,19 +312,20 @@ export default function ResultsPage() {
             </p>
           </div>
 
-          <div className="results-demo-shell">
+          <div className="results-demo-shell" aria-busy={loading}>
             <div className="results-demo-banner" role="status">
-              <TriangleAlert size={18} />
+              <TriangleAlert size={18} aria-hidden="true" focusable="false" />
               <div>
                 <strong>DEMONSTRATION DATA ONLY.</strong> This dashboard shows fictional records for product testing.
                 It is not an official JNTUH result. For real results, use the official portal above.
               </div>
             </div>
 
-            <form className="results-demo-form" onSubmit={onSubmit}>
-              <label className="results-field results-demo-field">
+            <form className="results-demo-form" onSubmit={onSubmit} noValidate>
+              <label className="results-field results-demo-field" htmlFor="demo-hall-ticket">
                 <span className="field-label">Hall Ticket Number (demo)</span>
                 <input
+                  id="demo-hall-ticket"
                   className="input"
                   type="text"
                   inputMode="text"
@@ -265,12 +335,14 @@ export default function ResultsPage() {
                   value={hallTicket}
                   onChange={(e) => setHallTicket(e.target.value.toUpperCase())}
                   aria-label="Demo hall ticket number"
+                  aria-invalid={lookupState.status === "invalid_input"}
+                  aria-describedby={lookupState.status === "invalid_input" ? "demo-hall-ticket-help demo-hall-ticket-error" : "demo-hall-ticket-help"}
                   maxLength={16}
                 />
               </label>
               <div className="results-demo-actions">
                 <button className="results-demo-submit" type="submit" disabled={loading || !hallTicket.trim()}>
-                  {loading ? <LoaderCircle size={16} className="results-spin" /> : <ExternalLink size={16} />}
+                  {loading ? <LoaderCircle size={16} className="results-spin" aria-hidden="true" focusable="false" /> : <ExternalLink size={16} aria-hidden="true" focusable="false" />}
                   {loading ? "Checking demo..." : "Check demo result"}
                 </button>
                 <button
@@ -296,13 +368,13 @@ export default function ResultsPage() {
               </button>
             </div>
 
-            <p className="results-demo-privacy">
-              Privacy: hall ticket is sent only to this app&apos;s mock API for this demo lookup. It is not stored, not put in the URL, and not logged.
+            <p id="demo-hall-ticket-help" className="results-demo-privacy">
+              Privacy: hall ticket is sent only to this app&apos;s mock API for this demo lookup. It is not stored, not put in the URL, and not logged. Use a demo hall ticket (for example DEMO21CSE001). Real hall tickets are not supported because a genuine JNTUH source is not integrated.
             </p>
 
             {lookupState.status === "loading" && (
-              <div className="results-state-card" aria-live="polite">
-                <LoaderCircle size={20} className="results-spin" />
+              <div className="results-state-card" role="status" aria-live="polite" aria-atomic="true">
+                <LoaderCircle size={20} className="results-spin" aria-hidden="true" focusable="false" />
                 <div>
                   <p className="results-state-title">Loading demonstration result...</p>
                   <p className="results-state-text">Using local mock data only. No live JNTUH request.</p>
@@ -311,25 +383,30 @@ export default function ResultsPage() {
             )}
 
             {lookupState.status === "not_found" && (
-              <div className="results-state-card is-warn" aria-live="polite">
-                <TriangleAlert size={20} />
+              <div className="results-state-card is-warn" role="alert" aria-atomic="true">
+                <TriangleAlert size={20} aria-hidden="true" focusable="false" />
                 <div>
-                  <p className="results-state-title">No demo result found</p>
+                  <p className="results-state-title results-focus-target" tabIndex={-1} ref={errorHeadingRef}>Result not available</p>
                   <p className="results-state-text">
-                    {lookupState.error || "No demonstration result found for the entered hall ticket."} Try a demo hall ticket above.
+                    {lookupState.error || "No demonstration result found for the entered hall ticket."}{" "}
+                    {String(lookupState.error || "").includes("Genuine JNTUH result source is not integrated")
+                      ? "Genuine JNTUH lookup is unavailable (not integrated)."
+                      : "Try a demo hall ticket above."}
                   </p>
                 </div>
               </div>
             )}
 
             {(lookupState.status === "invalid_input" || lookupState.status === "error") && (
-              <div className="results-state-card is-error" aria-live="polite">
-                <TriangleAlert size={20} />
+              <div className="results-state-card is-error" role="alert" aria-atomic="true">
+                <TriangleAlert size={20} aria-hidden="true" focusable="false" />
                 <div>
-                  <p className="results-state-title">
+                  <p className="results-state-title results-focus-target" tabIndex={-1} ref={errorHeadingRef}>
                     {lookupState.status === "invalid_input" ? "Check the hall ticket" : "Something went wrong"}
                   </p>
-                  <p className="results-state-text">{lookupState.error || "Please try again."}</p>
+                  <p id="demo-hall-ticket-error" className="results-state-text">
+                    {lookupState.error || "Please try again."} {lookupState.status === "invalid_input" ? "Use a demo hall ticket such as DEMO21CSE001." : ""}
+                  </p>
                 </div>
               </div>
             )}
@@ -339,7 +416,7 @@ export default function ResultsPage() {
                 <div className="results-dashboard-head">
                   <div>
                     <p className="home-section-eyebrow">Demo result</p>
-                    <h3 className="results-dashboard-title">
+                    <h3 className="results-dashboard-title results-focus-target" tabIndex={-1} ref={resultHeadingRef}>
                       {result.student?.name || "Demo Student"} <span className="results-demo-tag">DEMO</span>
                     </h3>
                     <p className="results-dashboard-meta">
@@ -386,16 +463,17 @@ export default function ResultsPage() {
                           <span><strong>Backlogs:</strong> {formatMaybe(selectedSemester.backlogs)}</span>
                           <span className={`results-mini-status ${resultTone(selectedSemester.semesterStatus === "pass" ? "pass" : "fail")}`}>{selectedSemester.semesterStatus || "—"}</span>
                         </div>
-                        <div className="results-table-wrap">
+                        <div className="results-table-wrap" tabIndex={0} role="region" aria-label="Semester subjects table, scroll horizontally">
                           <table className="results-table">
+                            <caption className="sr-only">Semester subject results for the selected semester</caption>
                             <thead>
                               <tr>
-                                <th>Subject</th>
-                                <th>Code</th>
-                                <th>Credits</th>
-                                <th>Grade</th>
-                                <th>Total</th>
-                                <th>Result</th>
+                                <th scope="col">Subject</th>
+                                <th scope="col">Code</th>
+                                <th scope="col">Credits</th>
+                                <th scope="col">Grade</th>
+                                <th scope="col">Total</th>
+                                <th scope="col">Result</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -424,15 +502,38 @@ export default function ResultsPage() {
                     </div>
                     <div className="results-kv-list">
                       <div className="results-kv"><span>CGPA (computed)</span><strong>{formatMaybe(result.summary?.cgpa)}</strong></div>
-                      <div className="results-kv"><span>CGPA method</span><strong>{result.summary?.cgpaMethod || "—"}</strong></div>
-                      <div className="results-kv"><span>Credits earned</span><strong>{formatMaybe(result.credits?.earnedCredits)}</strong></div>
-                      <div className="results-kv"><span>Credits required</span><strong>{formatMaybe(result.credits?.requiredCredits)}</strong></div>
-                      <div className="results-kv"><span>Credits remaining</span><strong>{formatMaybe(result.credits?.remainingCredits)}</strong></div>
-                      <div className="results-kv"><span>Completion</span><strong>{formatMaybe(result.credits?.percentComplete, "%")}</strong></div>
+                      <div className="results-kv"><span>Semesters in this demo record</span><strong>{formatMaybe(result.summary?.totalSemestersAvailable)}</strong></div>
+                      <div className="results-kv"><span>Credits earned (available semesters)</span><strong>{formatMaybe(result.credits?.earnedCredits)}</strong></div>
+                      <div className="results-kv"><span>Full-program credits required (demo config)</span><strong>{formatMaybe(result.credits?.requiredCredits)}</strong></div>
+                      <div className="results-kv"><span>Remaining to full-program target</span><strong>{formatMaybe(result.credits?.remainingCredits)}</strong></div>
+                      <div className="results-kv"><span>Progress toward full-program target</span><strong>{formatMaybe(result.credits?.percentComplete, "%")}</strong></div>
                     </div>
                     <p className="results-panel-note">
-                      Regulation-aware demo calculation ({result.meta?.regulation || "R18"}). Best passing attempt is used for SGPA/CGPA. Official rules may differ.
+                      <strong>SGPA:</strong> Semester Grade Point Average — the weighted grade-point average for one semester.
                     </p>
+                    <p className="results-panel-note">
+                      <strong>CGPA:</strong> Cumulative Grade Point Average — the weighted grade-point average across the available semesters in this displayed record ({formatMaybe(result.summary?.totalSemestersAvailable)} semester{Number(result.summary?.totalSemestersAvailable) === 1 ? "" : "s"}).
+                    </p>
+                    <p className="results-panel-note">
+                      Demo calculation ({result.meta?.regulation || "R18"}): best passing attempt is used for SGPA/CGPA. The {formatMaybe(result.credits?.requiredCredits)} credits value is the configured full-program requirement in this demo record, not proof that the full programme has been completed or attempted. Official rules may differ.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="results-panel results-panel-spaced">
+                  <div className="results-panel-head">
+                    <h4 className="results-panel-title">Grade legend (demo mapping)</h4>
+                  </div>
+                  <p className="results-panel-note">
+                    Grade points shown below are the mappings implemented in this demonstration mode ({result.meta?.regulation || "R18"}). Official JNTUH regulation mappings have not been verified and may differ.
+                  </p>
+                  <div className="results-grade-legend" aria-label="Grade legend">
+                    {GRADE_LEGEND.map((item) => (
+                      <div key={item.grade} className="results-grade-item">
+                        <span className="results-grade-code">{item.grade}</span>
+                        <span className="results-grade-points">{item.points}</span>
+                      </div>
+                    ))}
                   </div>
                 </div>
 
@@ -441,31 +542,46 @@ export default function ResultsPage() {
                     <div className="results-panel-head">
                       <h4 className="results-panel-title">All attempts</h4>
                     </div>
-                    <div className="results-table-wrap">
+                    {clearedAfterReexam.size > 0 && (
+                      <p className="results-panel-note">
+                        <strong>Cleared after supplementary/re-exam:</strong> {Array.from(clearedAfterReexam.values()).map((s) => s.subjectName).join(", ")}.
+                      </p>
+                    )}
+                    <div className="results-table-wrap" tabIndex={0} role="region" aria-label="All attempts table, scroll horizontally">
                       <table className="results-table">
+                        <caption className="sr-only">All subject attempts across semesters</caption>
                         <thead>
                           <tr>
-                            <th>Semester</th>
-                            <th>Subject</th>
-                            <th>Type</th>
-                            <th>Attempt</th>
-                            <th>Grade</th>
-                            <th>Total</th>
-                            <th>Result</th>
+                            <th scope="col">Semester</th>
+                            <th scope="col">Subject</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Attempt</th>
+                            <th scope="col">Grade</th>
+                            <th scope="col">Total</th>
+                            <th scope="col">Result</th>
                           </tr>
                         </thead>
                         <tbody>
-                          {(result.attempts || []).map((a, idx) => (
-                            <tr key={`${a.sourceExamId || a.examCode}-${a.subjectCode}-${idx}`}>
-                              <td>{a.semesterKey}</td>
-                              <td>{a.subjectName}</td>
-                              <td>{a.examType}</td>
-                              <td>{formatMaybe(a.attemptNumber)}</td>
-                              <td>{formatMaybe(a.grade)}</td>
-                              <td>{formatMaybe(a.totalMarks)}</td>
-                              <td><span className={`results-result-pill ${resultTone(a.result)}`}>{a.result || "—"}</span></td>
-                            </tr>
-                          ))}
+                          {(result.attempts || []).map((a, idx) => {
+                            const cleared = clearedAfterReexam.get(String(a.subjectCode || ""));
+                            const isClearingPass = cleared && String(a.result || "").toLowerCase() === "pass" && (a.attemptNumber || 0) === (cleared.passedAttemptNumber || 0);
+                            const isEarlierFailed = cleared && ["fail", "absent"].includes(String(a.result || "").toLowerCase());
+                            return (
+                              <tr key={`${a.sourceExamId || a.examCode}-${a.subjectCode}-${idx}`}>
+                                <td>{a.semesterKey}</td>
+                                <td>
+                                  {a.subjectName}
+                                  {isClearingPass && <span className="results-inline-badge is-pass"> Cleared after supplementary/re-exam</span>}
+                                  {isEarlierFailed && <span className="results-inline-badge is-muted"> Earlier attempt (later cleared)</span>}
+                                </td>
+                                <td>{a.examType}</td>
+                                <td>{formatMaybe(a.attemptNumber)}</td>
+                                <td>{formatMaybe(a.grade)}</td>
+                                <td>{formatMaybe(a.totalMarks)}</td>
+                                <td><span className={`results-result-pill ${resultTone(a.result)}`}>{a.result || "-"}</span></td>
+                              </tr>
+                            );
+                          })}
                         </tbody>
                       </table>
                     </div>
@@ -476,7 +592,7 @@ export default function ResultsPage() {
                       <h4 className="results-panel-title">Backlog report</h4>
                     </div>
                     <div className="results-kv-list">
-                      <div className="results-kv"><span>Total backlogs</span><strong>{formatMaybe(result.backlogs?.totalBacklogs)}</strong></div>
+                      <div className="results-kv"><span>Total active backlogs</span><strong>{formatMaybe(result.backlogs?.totalBacklogs)}</strong></div>
                     </div>
                     {(result.backlogs?.semesters || []).filter((s) => s.backlogCount > 0).length === 0 ? (
                       <p className="results-panel-note">No active backlogs in this demo record.</p>
@@ -496,8 +612,13 @@ export default function ResultsPage() {
                         ))}
                       </div>
                     )}
+                    {clearedAfterReexam.size > 0 && (
+                      <p className="results-panel-note">
+                        <strong>Cleared after supplementary/re-exam (not active backlogs):</strong> {Array.from(clearedAfterReexam.values()).map((s) => `${s.subjectName} (${s.subjectCode})`).join(", ")}.
+                      </p>
+                    )}
                     <p className="results-panel-note">
-                      Backlog means no passing attempt found for the subject in the available demo record.
+                      Active backlog means no passing attempt found for the subject in the available demo record. Cleared-after-supplementary subjects are shown in attempts but are not counted as active backlogs.
                     </p>
                   </div>
                 </div>
@@ -506,13 +627,14 @@ export default function ResultsPage() {
                   <div className="results-panel-head">
                     <h4 className="results-panel-title">Credits checker (semester-wise)</h4>
                   </div>
-                  <div className="results-table-wrap">
+                  <div className="results-table-wrap" tabIndex={0} role="region" aria-label="Credits by semester table, scroll horizontally">
                     <table className="results-table">
+                      <caption className="sr-only">Semester-wise credits earned and required</caption>
                       <thead>
                         <tr>
-                          <th>Semester</th>
-                          <th>Credits earned (demo)</th>
-                          <th>Credits required</th>
+                          <th scope="col">Semester</th>
+                          <th scope="col">Credits earned (demo)</th>
+                          <th scope="col">Credits required</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -530,7 +652,9 @@ export default function ResultsPage() {
 
                 <p className="results-demo-footnote">
                   {result.source?.disclaimer || "DEMONSTRATION DATA. Not an official JNTUH result."}{" "}
-                  <a href={LINKS.results} target="_blank" rel="noopener noreferrer">Open official JNTUH results portal</a>.
+                  <a href={LINKS.results} target="_blank" rel="noopener noreferrer">
+                    Open official JNTUH results portal<span className="sr-only"> (opens in new tab)</span>
+                  </a>.
                 </p>
               </div>
             )}
@@ -563,13 +687,16 @@ export default function ResultsPage() {
                   rel="noopener noreferrer"
                 >
                   <span className="results-link-icon" aria-hidden="true">
-                    <Icon size={22} />
+                    <Icon size={22} aria-hidden="true" focusable="false" />
                   </span>
                   <span className="results-link-copy">
-                    <span className="results-link-label">{item.label}</span>
+                    <span className="results-link-label">
+                      {item.label}
+                      <span className="sr-only"> (opens in new tab)</span>
+                    </span>
                     <span className="results-link-desc">{item.description}</span>
                   </span>
-                  <ArrowUpRight size={18} className="results-link-arrow" aria-hidden="true" />
+                  <ArrowUpRight size={18} className="results-link-arrow" aria-hidden="true" focusable="false" />
                 </a>
               );
             })}
@@ -620,7 +747,7 @@ export default function ResultsPage() {
               <p className="results-note-text">
                 Real results, registration, and password recovery happen only on{" "}
                 <a href={LINKS.resultsHome} target="_blank" rel="noopener noreferrer">
-                  results3.jntuh.ac.in
+                  results3.jntuh.ac.in<span className="sr-only"> (opens in new tab)</span>
                 </a>
                 .
               </p>

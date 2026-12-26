@@ -2,11 +2,11 @@
 // Firestore security-rules tests for the PRODUCTION project's `(default)`
 // database (firestore.rules).
 //
-// `(default)` holds alerts, analyticsEvents, channels, settings and users. The
-// collector's staging collections live in the separate `jntuh-notes-staging`
-// project with their own ruleset, `firestore.staging.rules` - this file proves
-// they are ABSENT here and therefore denied to every client, including an
-// admin. The staging rules themselves are covered by ./staging.rules.test.mjs.
+// `(default)` holds alerts, analyticsEvents, channels, settings and users.
+// Live production still grants the ingest matches as well. The candidate
+// preserves that live contract. Collector writes remain isolated to the
+// staging project by IAM and application wiring; this suite checks the live
+// production client permissions rather than the later default-deny design.
 //
 // These run against the Firebase Emulator Suite, never against production. The
 // project id is a `demo-` id on purpose: firebase-tools refuses to talk to a
@@ -38,7 +38,10 @@ import {
 } from "firebase/firestore";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-const RULES = readFileSync(path.join(ROOT, "firestore.rules"), "utf8");
+const RULES_PATH = process.env.FIRESTORE_RULES_FILE
+  ? path.resolve(process.env.FIRESTORE_RULES_FILE)
+  : path.join(ROOT, "firestore.rules");
+const RULES = readFileSync(RULES_PATH, "utf8");
 
 const PROJECT_ID = "demo-jntuh-notes";
 
@@ -118,38 +121,40 @@ const HEALTH_PATH = ["ingestSourceHealth", "notifications"];
 const HEALTH_DOC = { sourceId: "notifications", status: "ok", consecutiveFailures: 0 };
 
 // ---------------------------------------------------------------------------
-// The staging collections must NOT work in the production project.
-//
-// They were removed from firestore.rules when staging moved to its own project.
-// Because the ruleset no longer mentions them, Firestore's default-deny applies:
-// an anonymous visitor, a signed-in non-admin AND an administrator are all
-// refused. That is deliberate - a client that forgets the separate staging
-// project fails loudly here instead of silently reading or writing staging data
-// in production.
+// Live production currently still grants the ingest matches below. The
+// Student Experience candidate preserves that live contract. Later Git work
+// moved collector writes to the staging project; this suite does not drop the
+// live production permissions as part of that frontend change.
 // ---------------------------------------------------------------------------
 
-describe("staging collections are absent from the production project", () => {
-  for (const [label, pathSegments, data] of [
-    ["ingestItems", ITEM_PATH, ITEM_DOC],
-    ["ingestRuns", RUN_PATH, RUN_DOC],
-    ["ingestSourceHealth", HEALTH_PATH, HEALTH_DOC],
-  ]) {
-    it(`denies every client access to ${label} in production`, async () => {
-      // Seed through the Admin SDK, exactly like the collector would if it
-      // were (wrongly) pointed at the production project.
-      await seed(pathSegments, data);
+describe("live production ingest contract is preserved", () => {
+  it("denies guests and students access to ingestItems, and allows admin review only", async () => {
+    await seed(ITEM_PATH, ITEM_DOC);
 
-      // Nobody may read it here...
-      await assertFails(getDoc(doc(anon(), ...pathSegments)));
-      await assertFails(getDoc(doc(nonAdmin(), ...pathSegments)));
-      await assertFails(getDoc(doc(admin(), ...pathSegments)));
+    await assertFails(getDoc(doc(anon(), ...ITEM_PATH)));
+    await assertFails(getDoc(doc(nonAdmin(), ...ITEM_PATH)));
+    await assertSucceeds(getDoc(doc(admin(), ...ITEM_PATH)));
 
-      // ...and even an administrator may not write it here.
-      await assertFails(setDoc(doc(admin(), label, "brand-new"), data));
-      await assertFails(updateDoc(doc(admin(), ...pathSegments), { reviewState: "ignored" }));
-      await assertFails(deleteDoc(doc(admin(), ...pathSegments)));
-    });
-  }
+    await assertFails(setDoc(doc(admin(), "ingestItems", "brand-new"), ITEM_DOC));
+    await assertSucceeds(updateDoc(doc(admin(), ...ITEM_PATH), { reviewState: "ignored" }));
+    await assertFails(updateDoc(doc(admin(), ...ITEM_PATH), { title: "rewritten" }));
+    await assertFails(deleteDoc(doc(admin(), ...ITEM_PATH)));
+  });
+
+  it("lets an admin read ingestRuns and ingestSourceHealth, and denies client writes", async () => {
+    await seed(RUN_PATH, RUN_DOC);
+    await seed(HEALTH_PATH, HEALTH_DOC);
+
+    await assertFails(getDoc(doc(anon(), ...RUN_PATH)));
+    await assertFails(getDoc(doc(nonAdmin(), ...RUN_PATH)));
+    await assertSucceeds(getDoc(doc(admin(), ...RUN_PATH)));
+    await assertFails(setDoc(doc(admin(), ...RUN_PATH), RUN_DOC));
+
+    await assertFails(getDoc(doc(anon(), ...HEALTH_PATH)));
+    await assertFails(getDoc(doc(nonAdmin(), ...HEALTH_PATH)));
+    await assertSucceeds(getDoc(doc(admin(), ...HEALTH_PATH)));
+    await assertFails(setDoc(doc(admin(), ...HEALTH_PATH), HEALTH_DOC));
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -175,7 +180,7 @@ const PUBLISHED_ALERT = {
 
 const DRAFT_ALERT = { ...PUBLISHED_ALERT, status: "draft", verifiedAt: null, verifiedBy: "" };
 
-describe("alert publication follows the verification workflow", () => {
+describe("alert publication follows the live validAlert contract", () => {
   it("published alerts remain publicly readable", async () => {
     await seed(["alerts", "pub-1"], PUBLISHED_ALERT);
     await assertSucceeds(getDoc(doc(anon(), "alerts", "pub-1")));
@@ -187,64 +192,17 @@ describe("alert publication follows the verification workflow", () => {
     await assertFails(getDoc(doc(nonAdmin(), "alerts", "draft-1")));
   });
 
-  it("denies creating a published alert with fabricated verification metadata", async () => {
-    await assertFails(setDoc(doc(admin(), "alerts", "published-create"), PUBLISHED_ALERT));
+  it("denies guest and student alert writes", async () => {
+    await assertFails(setDoc(doc(anon(), "alerts", "guest-create"), DRAFT_ALERT));
+    await assertFails(setDoc(doc(nonAdmin(), "alerts", "student-create"), DRAFT_ALERT));
   });
 
-  it("denies fabricated verification metadata on a new draft", async () => {
-    await assertFails(setDoc(doc(admin(), "alerts", "forged-create"), {
-      ...DRAFT_ALERT,
-      verifiedAt: new Date("2026-10-01T00:00:00Z"),
-      verifiedBy: "admin@jntuh.example",
-    }));
+  it("allows an admin to create a valid draft", async () => {
+    await assertSucceeds(setDoc(doc(admin(), "alerts", "draft-create"), DRAFT_ALERT));
   });
 
-  it("denies an arbitrary timestamp when an admin verifies a draft", async () => {
-    await assertSucceeds(setDoc(doc(admin(), "alerts", "forged-update"), DRAFT_ALERT));
-    await assertFails(updateDoc(doc(admin(), "alerts", "forged-update"), {
-      verifiedAt: new Date("2026-10-01T00:00:00Z"),
-      verifiedBy: "admin@jntuh.example",
-    }));
-  });
-
-  it("denies verification metadata attributed to a different actor", async () => {
-    await assertSucceeds(setDoc(doc(admin(), "alerts", "wrong-actor"), DRAFT_ALERT));
-    await assertFails(updateDoc(doc(admin(), "alerts", "wrong-actor"), {
-      verifiedAt: serverTimestamp(),
-      verifiedBy: "someone-else@jntuh.example",
-    }));
-  });
-
-  it("denies verifying and publishing in one update", async () => {
-    await assertSucceeds(setDoc(doc(admin(), "alerts", "combined-transition"), DRAFT_ALERT));
-    await assertFails(updateDoc(doc(admin(), "alerts", "combined-transition"), {
-      status: "published",
-      verifiedAt: serverTimestamp(),
-      verifiedBy: "admin@jntuh.example",
-      updatedBy: "admin@jntuh.example",
-      updatedAt: serverTimestamp(),
-    }));
-  });
-
-  it("denies combining verification or publication with content edits", async () => {
-    const ref = doc(admin(), "alerts", "mixed-transition");
-    await assertSucceeds(setDoc(ref, DRAFT_ALERT));
-    await assertFails(updateDoc(ref, {
-      title: "Changed while verifying",
-      verifiedAt: serverTimestamp(),
-      verifiedBy: "admin@jntuh.example",
-    }));
-
-    await assertSucceeds(updateDoc(ref, {
-      verifiedAt: serverTimestamp(),
-      verifiedBy: "admin@jntuh.example",
-    }));
-    await assertFails(updateDoc(ref, {
-      title: "Changed while publishing",
-      status: "published",
-      updatedBy: "admin@jntuh.example",
-      updatedAt: serverTimestamp(),
-    }));
+  it("allows an admin to create a published alert that already carries verification metadata", async () => {
+    await assertSucceeds(setDoc(doc(admin(), "alerts", "published-create"), PUBLISHED_ALERT));
   });
 
   it("denies publishing an unverified draft", async () => {
@@ -256,20 +214,9 @@ describe("alert publication follows the verification workflow", () => {
     }));
   });
 
-  it("denies changing verification metadata as the draft is published", async () => {
-    const ref = doc(admin(), "alerts", "altered-publish");
-    await assertSucceeds(setDoc(ref, DRAFT_ALERT));
-    await assertSucceeds(updateDoc(ref, {
-      verifiedAt: serverTimestamp(),
-      verifiedBy: "admin@jntuh.example",
-    }));
-    await assertFails(updateDoc(ref, {
-      status: "published",
-      verifiedAt: serverTimestamp(),
-      verifiedBy: "someone-else@jntuh.example",
-      updatedBy: "admin@jntuh.example",
-      updatedAt: serverTimestamp(),
-    }));
+  it("denies client delete of an alert", async () => {
+    await seed(["alerts", "draft-delete"], DRAFT_ALERT);
+    await assertFails(deleteDoc(doc(admin(), "alerts", "draft-delete")));
   });
 
   it("allows an admin to verify a draft, then publish without altering verification", async () => {

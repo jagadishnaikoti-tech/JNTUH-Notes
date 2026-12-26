@@ -63,6 +63,7 @@ function QuestionSetRow({ item, onPreview }) {
           rel="noopener noreferrer"
         >
           {item.title}
+          <span className="sr-only"> (opens in new tab)</span>
         </a>
         <p className="qs-item-meta">
           <span>{item.subject}</span>
@@ -210,6 +211,7 @@ export default function QuestionsPage() {
             >
               <ExternalLink size={15} aria-hidden="true" />
               Open JNTUH-IQ
+              <span className="sr-only"> (opens in new tab)</span>
             </a>
           </div>
         ) : null}
@@ -265,6 +267,7 @@ export default function QuestionsPage() {
               >
                 <MessageCircleQuestion size={16} aria-hidden="true" />
                 Request material
+                <span className="sr-only"> (opens in new tab)</span>
               </a>
             </div>
           </div>
@@ -302,6 +305,7 @@ export default function QuestionsPage() {
               rel="noopener noreferrer"
             >
               Request more subjects via feedback
+              <span className="sr-only"> (opens in new tab)</span>
             </a>.
           </div>
         ) : null}

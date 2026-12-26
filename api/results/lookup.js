@@ -78,7 +78,17 @@ export default async function handler(req, res) {
   }
 
   // Only hallTicket is accepted. Do not log body (may contain hall ticket).
-  const result = lookupResults({ hallTicket: body.hallTicket });
-  const status = result.status === "invalid_input" ? 400 : result.status === "not_found" ? 404 : 200;
-  return sendJson(res, status, result);
+  try {
+    const result = lookupResults({ hallTicket: body.hallTicket });
+    const status = result.status === "invalid_input" ? 400 : result.status === "not_found" ? 404 : 200;
+    return sendJson(res, status, result);
+  } catch {
+    return sendJson(res, 500, {
+      status: "error",
+      error: {
+        code: "INTERNAL_ERROR",
+        message: "Unable to process the demo result request right now.",
+      },
+    });
+  }
 }

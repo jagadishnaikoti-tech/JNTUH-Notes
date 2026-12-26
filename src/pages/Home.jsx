@@ -276,6 +276,7 @@ export default function Home() {
                 className="quick-card"
               >
                 {body}
+                <span className="sr-only"> (opens in new tab)</span>
               </a>
             );
           })}
@@ -311,6 +312,7 @@ export default function Home() {
                   <span className="quick-card-title">{item.label}</span>
                   <span className="quick-card-desc">{item.desc}</span>
                 </span>
+                <span className="sr-only"> (opens in new tab)</span>
               </a>
             );
           })}

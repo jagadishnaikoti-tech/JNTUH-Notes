@@ -135,3 +135,41 @@ test('buildCreditsReport sums earned credits and remaining', () => {
   assert.equal(credits.bySemester[0].requiredCredits, null);
   assert.equal(credits.bySemester[1].requiredCredits, null);
 });
+
+test('E6-002: malformed numeric credit strings do not silently become zero', () => {
+  const result = calculateSGPA([
+    { subjectCode: 'A', credits: '3', grade: 'A' }, // legitimate numeric string
+    { subjectCode: 'B', credits: 'bad', grade: 'B' }, // malformed
+  ], 'R18');
+  assert.equal(result.sgpa, null);
+  assert.equal(result.status, 'unknown');
+});
+
+test('E6-002: legitimate numeric values are preserved', () => {
+  const result = calculateSGPA([
+    { subjectCode: 'A', credits: 4, grade: 'A' },
+    { subjectCode: 'B', credits: '3', grade: 'B+' },
+  ], 'R18');
+  // (4*8 + 3*7) / 7 = 53/7 = 7.57
+  assert.equal(result.sgpa, 7.57);
+  assert.equal(result.creditsRegistered, 7);
+  assert.equal(result.creditsEarned, 7);
+  assert.equal(result.status, 'pass');
+});
+
+test('E6-002: credits report returns safe unknown for invalid credit data', () => {
+  const credits = buildCreditsReport([
+    {
+      semesterKey: '1-1',
+      semesterName: 'I Year I Semester',
+      attempts: [
+        { subjectCode: 'M1', credits: 'bad', grade: 'A', attemptNumber: 1 },
+      ],
+    },
+  ], 'R18', 160);
+  assert.equal(credits.earnedCredits, null);
+  assert.equal(credits.remainingCredits, null);
+  assert.equal(credits.percentComplete, null);
+  assert.equal(credits.status, 'unknown');
+  assert.equal(credits.bySemester[0].earnedCredits, null);
+});

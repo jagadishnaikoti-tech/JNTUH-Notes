@@ -1,27 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
-  Award,
   BookMarked,
   BookOpen,
   ChevronsLeft,
   ChevronsRight,
-  Code2,
-  CalendarDays,
   GraduationCap,
-  Timer,
   Home,
-  LayoutDashboard,
-  Map as MapIcon,
-  Search,
-  Trophy,
   X,
 } from "lucide-react";
-import { CODE_LINKS, LINKS, SITE, YEARS } from "../data/site.js";
-import { useAuth } from "../context/AuthContext.jsx";
+import { SITE, YEARS } from "../data/site.js";
 import { useSidebar } from "./SidebarContext.jsx";
 import SidebarItem from "./SidebarItem.jsx";
-import SocialChannels from "./SocialChannels.jsx";
+import AuthNav from "./AuthNav.jsx";
 
 const SUBJECT_PATH = /^\/subject\/([^/]+)\/([^/]+)/;
 
@@ -29,14 +20,31 @@ const SUBJECT_PATH = /^\/subject\/([^/]+)\/([^/]+)/;
 const NAV = {
   home: { to: "/", label: "Home", icon: Home },
   years: { to: "/years", label: "Select Year", icon: GraduationCap },
-  code: { to: "/code", label: "Learn Code", icon: Code2 },
-  search: { to: "/search", label: "Search", icon: Search },
-  results: { to: "/results", label: "Check Results", icon: Trophy },
 };
+
+const FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled]):not([type="hidden"])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(",");
+
+function getFocusableElements(container) {
+  if (!container) return [];
+  return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter((el) => {
+    if (!(el instanceof HTMLElement)) return false;
+    if (el.hasAttribute("disabled") || el.getAttribute("aria-hidden") === "true") return false;
+    if (el.hidden || el.closest("[hidden]")) return false;
+    const style = window.getComputedStyle(el);
+    if (style.display === "none" || style.visibility === "hidden") return false;
+    return el.getClientRects().length > 0;
+  });
+}
 
 export default function Sidebar() {
   const { pathname } = useLocation();
-  const { isAuthenticated } = useAuth();
   const {
     collapsed,
     hoverRail,
@@ -48,6 +56,10 @@ export default function Sidebar() {
     closeRail,
   } = useSidebar();
   const closeTimer = useRef(0);
+  const sidebarRef = useRef(null);
+  const mobileCloseBtnRef = useRef(null);
+  const restoreFocusRef = useRef(null);
+  const wasMobileOpenRef = useRef(false);
 
   const subjectMatch = SUBJECT_PATH.exec(pathname);
   const activeFolderId = subjectMatch ? subjectMatch[2] : null;
@@ -76,22 +88,75 @@ export default function Sidebar() {
 
   // Lock body scroll while the mobile drawer is open.
   useEffect(() => {
-    if (!mobileOpen) return undefined;
+    if (!mobileOpen) {
+      if (wasMobileOpenRef.current) {
+        wasMobileOpenRef.current = false;
+        const shouldRestore = restoreFocusRef.current?.restoreOnClose;
+        const target = restoreFocusRef.current?.el;
+        restoreFocusRef.current = null;
+        if (shouldRestore && target && typeof target.focus === "function" && document.contains(target)) {
+          window.setTimeout(() => {
+            if (document.contains(target)) target.focus();
+          }, 0);
+        }
+      }
+      return undefined;
+    }
+
+    wasMobileOpenRef.current = true;
+    const active = document.activeElement;
+    if (active instanceof HTMLElement) {
+      restoreFocusRef.current = { el: active, restoreOnClose: false };
+    }
+
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [mobileOpen]);
 
-  useEffect(() => {
-    const handleEscape = (e) => {
-      if (e.key === "Escape" && mobileOpen) {
+    const focusTimer = window.setTimeout(() => {
+      const focusables = getFocusableElements(sidebarRef.current);
+      (focusables[0] || mobileCloseBtnRef.current || sidebarRef.current)?.focus?.();
+    }, 0);
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (restoreFocusRef.current) restoreFocusRef.current.restoreOnClose = true;
         closeMobile();
+        return;
+      }
+      if (e.key !== "Tab") return;
+
+      const container = sidebarRef.current;
+      if (!container) return;
+      const focusables = getFocusableElements(container);
+      if (focusables.length === 0) {
+        e.preventDefault();
+        container.focus?.();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const current = document.activeElement;
+      if (e.shiftKey) {
+        if (current === first || !container.contains(current)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (current === last) {
+        e.preventDefault();
+        first.focus();
+      } else if (!container.contains(current)) {
+        e.preventDefault();
+        first.focus();
       }
     };
-    window.addEventListener("keydown", handleEscape);
-    return () => window.removeEventListener("keydown", handleEscape);
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = prev;
+    };
   }, [mobileOpen, closeMobile]);
 
   useEffect(() => () => window.clearTimeout(closeTimer.current), []);
@@ -133,13 +198,20 @@ export default function Sidebar() {
   const subjectCount = (year) =>
     year.subjects.filter((s) => !s.disabled && s.folderId).length;
 
+  const requestCloseMobile = (restoreFocus = false) => {
+    if (restoreFocus && restoreFocusRef.current) {
+      restoreFocusRef.current.restoreOnClose = true;
+    }
+    closeMobile();
+  };
+
   return (
     <>
       {mobileOpen ? (
         <div
           className="sidebar-overlay"
           role="presentation"
-          onClick={closeMobile}
+          onClick={() => requestCloseMobile(true)}
         />
       ) : null}
 
@@ -151,13 +223,15 @@ export default function Sidebar() {
           (hoverRail ? " is-hover-rail" : "")
         }
         aria-label="Main navigation"
+        ref={sidebarRef}
+        tabIndex={-1}
         onMouseEnter={handleRailEnter}
         onMouseLeave={handleRailLeave}
         onFocusCapture={handleRailEnter}
         onBlurCapture={handleRailBlur}
       >
         <div className="sidebar-brand">
-          <Link className="sidebar-brand-inner" to="/" title={`${SITE.heading} · Home`}>
+          <Link className="sidebar-brand-inner" to="/" title={`${SITE.heading} - Home`}>
             <span className="sidebar-brand-mark" aria-hidden="true">
               <BookOpen size={22} strokeWidth={2} />
             </span>
@@ -170,13 +244,15 @@ export default function Sidebar() {
             type="button"
             className="sidebar-close"
             aria-label="Close navigation"
-            onClick={closeMobile}
+            onClick={() => requestCloseMobile(true)}
+            ref={mobileCloseBtnRef}
           >
             <X size={18} aria-hidden="true" />
           </button>
         </div>
 
-        <nav className="sidebar-nav">
+        <nav className="sidebar-nav" aria-label="Primary">
+          <p className="sidebar-section-label">Main menu</p>
           <SidebarItem
             to={NAV.home.to}
             label={NAV.home.label}
@@ -191,39 +267,8 @@ export default function Sidebar() {
             active={pathname === "/years"}
             collapsed={collapsed}
           />
-          {isAuthenticated ? (
-            <>
-              <SidebarItem
-                to="/dashboard"
-                label="My learning"
-                icon={LayoutDashboard}
-                active={pathname === "/dashboard"}
-                collapsed={collapsed}
-              />
-              <SidebarItem
-                to="/notes"
-                label="Personal notes"
-                icon={BookMarked}
-                active={pathname === "/notes"}
-                collapsed={collapsed}
-              />
-              <SidebarItem
-                to="/exams"
-                label="Exam timetable"
-                icon={CalendarDays}
-                active={pathname === "/exams"}
-                collapsed={collapsed}
-              />
-              <SidebarItem
-                to="/practice"
-                label="Practice Arena"
-                icon={Timer}
-                active={pathname === "/practice" || pathname.startsWith("/practice/")}
-                collapsed={collapsed}
-              />
-            </>
-          ) : null}
 
+          <div className="sidebar-section-divider" aria-hidden="true" />
           <p className="sidebar-section-label">Subjects by year</p>
 
           {YEARS.map((year) => {
@@ -288,61 +333,12 @@ export default function Sidebar() {
               </div>
             );
           })}
-
-          <p className="sidebar-section-label">More</p>
-
-          <SidebarItem
-            to={NAV.results.to}
-            label={NAV.results.label}
-            icon={NAV.results.icon}
-            active={pathname === "/results"}
-            collapsed={collapsed}
-          />
-
-          <SidebarItem
-            href={LINKS.guaranteeQns}
-            label="Guaranteed Questions"
-            icon={Award}
-            collapsed={collapsed}
-            title="Guaranteed Questions (opens in a new tab)"
-          />
-
-          <SidebarItem
-            to={NAV.code.to}
-            label={NAV.code.label}
-            icon={NAV.code.icon}
-            active={pathname === "/code" || activeGroupId === "learncode"}
-            collapsed={collapsed}
-          />
-          <SidebarItem
-            to={NAV.search.to}
-            label={NAV.search.label}
-            icon={NAV.search.icon}
-            active={pathname === "/search"}
-            collapsed={collapsed}
-          />
-
-          <p className="sidebar-section-label">Coding resources</p>
-          {CODE_LINKS.map((link) => (
-            <SidebarItem
-              key={link.label}
-              className="sb-sub"
-              href={link.url}
-              icon={link.icon}
-              label={link.label}
-              collapsed={collapsed}
-              title={`${link.label} (opens in a new tab)`}
-            />
-          ))}
-
-          <SocialChannels variant="sidebar" />
         </nav>
 
         <div className="sidebar-foot">
-          <p className="sb-attribution">
-            <span className="sb-attribution-text">Developed by </span>
-            <span className="sb-attribution-name">Jagadish</span>
-          </p>
+          <div className="sidebar-profile-slot">
+            <AuthNav variant="sidebar" />
+          </div>
           <button
             type="button"
             className="sidebar-collapse"

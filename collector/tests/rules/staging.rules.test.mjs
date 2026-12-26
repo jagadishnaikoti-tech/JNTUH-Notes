@@ -40,7 +40,12 @@ import {
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const STAGING_RULES = readFileSync(path.join(ROOT, "firestore.staging.rules"), "utf8");
-const PUBLIC_RULES = readFileSync(path.join(ROOT, "firestore.rules"), "utf8");
+const PUBLIC_RULES = readFileSync(
+  process.env.FIRESTORE_RULES_FILE
+    ? path.resolve(process.env.FIRESTORE_RULES_FILE)
+    : path.join(ROOT, "firestore.rules"),
+  "utf8",
+);
 
 const PROJECT_ID = "demo-jntuh-notes";
 const { host, port } = emulatorEndpoint();

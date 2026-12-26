@@ -64,12 +64,13 @@ export default function SidebarItem({
   }
 
   if (href) {
+    const externalAriaLabel = collapsed ? `${label} (opens in new tab)` : ariaLabel;
     return (
       <a
         className={classes}
         href={href}
         onClick={onClick}
-        aria-label={ariaLabel}
+        aria-label={externalAriaLabel}
         title={tooltip}
         target="_blank"
         rel="noopener noreferrer"
@@ -81,6 +82,7 @@ export default function SidebarItem({
         ) : null}
         <span className="sb-item-label">{label}</span>
         {badge != null ? <span className="sb-item-badge">{badge}</span> : null}
+        <span className="sr-only"> (opens in new tab)</span>
       </a>
     );
   }

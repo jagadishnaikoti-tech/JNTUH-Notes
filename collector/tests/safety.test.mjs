@@ -39,7 +39,10 @@ function implementationSources() {
 const ADMIN_MODULE = "lib/firestoreAdmin.mjs";
 
 function readRules() {
-  return readFileSync(path.join(ROOT, "firestore.rules"), "utf8");
+  const rulesPath = process.env.FIRESTORE_RULES_FILE
+    ? path.resolve(process.env.FIRESTORE_RULES_FILE)
+    : path.join(ROOT, "firestore.rules");
+  return readFileSync(rulesPath, "utf8");
 }
 
 /** Pull a quoted list out of the first `pattern` capture group of the source. */

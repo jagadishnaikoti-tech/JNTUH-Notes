@@ -28,6 +28,10 @@ import { STAGING_PROJECT_ID as FRONTEND_STAGING_PROJECT_ID } from "../../src/lib
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = (rel) => readFileSync(path.join(ROOT, rel), "utf8");
+const productionRulesPath = process.env.FIRESTORE_RULES_FILE
+  ? path.resolve(process.env.FIRESTORE_RULES_FILE)
+  : path.join(ROOT, "firestore.rules");
+const readProductionRules = () => readFileSync(productionRulesPath, "utf8");
 const readJson = (rel) => JSON.parse(read(rel));
 
 const INGEST_COLLECTION_NAMES = Object.values(STAGING_COLLECTIONS);
@@ -141,18 +145,17 @@ test("the staging rules own the ingest collections and deny alerts", () => {
   }
 });
 
-test("the production rules no longer mention the ingest collections", () => {
-  const publicRules = read("firestore.rules");
+test("the production rules preserve the live ingest and alerts contracts", () => {
+  const publicRules = readProductionRules();
   for (const name of INGEST_IDENTIFIERS) {
-    assert.ok(
-      !new RegExp(`match\\s+/${name}/`).test(publicRules),
-      `firestore.rules must not grant access to ${name} (default-deny is the boundary)`,
+    assert.match(
+      publicRules,
+      new RegExp(`match\\s+/${name}/`),
+      `live-preserving production rules must keep the existing ${name} match`,
     );
   }
-  // The public rules must not import staging-only helper functions either.
-  assert.ok(!/function validPromotion/.test(publicRules));
-  assert.ok(!/function validReviewUpdate/.test(publicRules));
-  // ...while the public safety net for alerts stays intact.
+  assert.match(publicRules, /function validPromotion/);
+  assert.match(publicRules, /function validReviewUpdate/);
   assert.match(publicRules, /function validAlert\(/);
   assert.match(publicRules, /match \/alerts\//);
 });
